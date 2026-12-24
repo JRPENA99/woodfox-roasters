@@ -2,6 +2,7 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import worker, { keyMode, verifySignature, type Env } from '../workers/checkout/index.ts';
 import { products } from '../src/data/products.ts';
 import { withTestPrices } from '../src/data/testPrices.ts';
@@ -86,6 +87,13 @@ test('checkout sends server prices, shipping and address collection to Stripe', 
   assert.equal(b.get('shipping_address_collection[allowed_countries][0]'), 'US');
   assert.equal(b.get('shipping_options[0][shipping_rate_data][fixed_amount][amount]'), '555');
   assert.equal(b.get('automatic_tax[enabled]'), 'false');
+});
+
+test('the checkout function trusts the same address the site is published at', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const worker = read('../workers/checkout/wrangler.toml').match(/^SITE_URL = "(.+)"/m)?.[1];
+  assert.equal(worker, read('../astro.config.mjs').match(/site: '(.+)'/)?.[1]);
+  assert.equal(worker, read('../src/config/site.ts').match(/url: '(.+)'/)?.[1]);
 });
 
 test('a changed price or malformed request never reaches Stripe', async () => {

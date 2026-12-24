@@ -3,8 +3,8 @@ import { defineConfig } from 'astro/config';
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
-  // Update to the real production URL before deploying (used for canonical URLs).
-  site: 'https://woodfoxcoffee.com',
+  // The live address. GitHub Pages redirects the version without "www" here.
+  site: 'https://www.woodfoxcoffee.com',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   // Old addresses that still work.

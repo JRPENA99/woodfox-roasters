@@ -5,6 +5,7 @@ main = "index.ts"
 compatibility_date = "2026-12-01"
 
 [vars]
-SITE_URL = "https://woodfoxcoffee.com"
+# Must match the live address exactly, including "www", or browsers block checkout.
+SITE_URL = "https://www.woodfoxcoffee.com"
 AUTOMATIC_TAX = "false"
 ALLOW_LIVE_PAYMENTS = "false"

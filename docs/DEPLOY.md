@@ -7,7 +7,11 @@
   (Settings → Pages → Source must stay on **GitHub Actions**).
 - The previous static site is preserved on the `legacy-site` branch.
 
-## Primary domain: woodfoxcoffee.com
+## Primary domain: www.woodfoxcoffee.com
+
+The live site is `https://www.woodfoxcoffee.com`; the version without `www` redirects to it (checked
+December 24, 2026). If that ever changes, update `site` in `astro.config.mjs`, `url` in
+`src/config/site.ts`, `public/robots.txt`, `public/CNAME` and `SITE_URL` in `workers/checkout/wrangler.toml`.
 
 DNS for woodfoxcoffee.com (GoDaddy) already points at GitHub Pages (checked October 14, 2026):
 
@@ -18,7 +22,7 @@ DNS for woodfoxcoffee.com (GoDaddy) already points at GitHub Pages (checked Octo
 
 **Manual step in GitHub:** with Actions-based Pages, the custom domain is set in the repository
 settings, not by the `public/CNAME` file. Go to **Settings → Pages → Custom domain**, enter
-`woodfoxcoffee.com`, save, wait for the DNS check and certificate, then tick **Enforce HTTPS**.
+`www.woodfoxcoffee.com`, save, wait for the DNS check and certificate, then tick **Enforce HTTPS**.
 (The `public/CNAME` file is kept for consistency.)
 
 ## Secondary domains (GoDaddy)

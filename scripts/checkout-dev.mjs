@@ -5,7 +5,8 @@ import worker from '../workers/checkout/index.ts';
 
 if (existsSync('.env.checkout')) process.loadEnvFile('.env.checkout');
 const env = {
-  SITE_URL: 'http://localhost:4322',
+  // Set SITE_URL if the shop had to start on a different port.
+  SITE_URL: process.env.SITE_URL ?? 'http://localhost:4322',
   STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
   STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
   AUTOMATIC_TAX: process.env.AUTOMATIC_TAX,

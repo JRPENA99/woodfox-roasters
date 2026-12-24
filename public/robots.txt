@@ -3,4 +3,4 @@ Allow: /
 Disallow: /checkout/
 Disallow: /order-confirmed/
 
-Sitemap: https://woodfoxcoffee.com/sitemap.xml
+Sitemap: https://www.woodfoxcoffee.com/sitemap.xml

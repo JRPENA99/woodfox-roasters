@@ -12,7 +12,7 @@ export const site = {
   /** Registered business name (business plan, §2). */
   legalName: 'Woodfox Coffee Company',
   shortName: 'Woodfox',
-  url: 'https://woodfoxcoffee.com',
+  url: 'https://www.woodfoxcoffee.com',
   tagline: 'Coffee you can actually taste.',
   description:
     'Shop small-batch specialty coffee from Woodfox Coffee in Houston, Texas. Light-to-medium roasts, with the first bags coming soon.',
