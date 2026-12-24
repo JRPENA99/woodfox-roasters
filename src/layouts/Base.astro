@@ -82,7 +82,7 @@ const org = {
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     {commerce.mode === 'test' && (
-      <p class="test-bar">Shop test mode. Made-up prices, no real orders. Only visible on this computer.</p>
+      <p class="test-bar">Sample store. Made-up prices, no real orders. Only visible on this computer.</p>
     )}
     <Header overlay={overlayHeader} />
     <main id="main" tabindex="-1">
@@ -92,11 +92,9 @@ const org = {
     <script>
       import '../scripts/site';
     </script>
-    {commerce.enabled && (
-      <script>
-        import '../scripts/cart';
-      </script>
-    )}
+    <script>
+      import '../scripts/cart';
+    </script>
   </body>
 </html>
 

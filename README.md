@@ -13,7 +13,7 @@ npm run dev        # local preview at http://localhost:4321
 npm run build      # production build into dist/
 npm run check      # type and template checks
 npm test           # checkout tests
-npm run dev:shop   # try the cart with made-up test prices (see docs/COMMERCE.md)
+npm run dev:shop   # the shop with made-up sample prices, on port 4323 (see docs/COMMERCE.md)
 ```
 
 Pushing to `main` deploys automatically (see `docs/DEPLOY.md`).
@@ -27,10 +27,10 @@ Pushing to `main` deploys automatically (see `docs/DEPLOY.md`).
 | Laboratory results | `src/data/labResults.ts` |
 | Stripe checkout function (not deployed) | `workers/checkout/` |
 | Every photo | `src/data/images.ts` |
-| Pages | `src/pages/`: home (the shop), `coffee/[id]` (product pages), `why-woodfox` (three pillars and lab testing), `contact`, `checkout` (cart), `order-confirmed`, policies. Old addresses redirect: see `astro.config.mjs` |
+| Pages | `src/pages/`: home (the shop), `coffee/[id]` (product pages), `why-woodfox` (three pillars and lab testing), `contact`, `cart`, `order-confirmed`, policies. Old addresses redirect: see `astro.config.mjs` |
 | Shared pieces (header, footer, forms, cards) | `src/components/` |
 | Colours, type, spacing | `src/styles/global.css` (variables at the top) |
-| JavaScript | `src/scripts/site.ts` (menu, video, forms), `src/scripts/cart.ts` (only when ordering is on) |
+| JavaScript | `src/scripts/site.ts` (menu, video, forms), `src/scripts/cart.ts` (cart storage), `src/lib/cart-lines.ts` (cart rules) |
 | Images and video | `public/media/` |
 | SEO: sitemap, robots, social image | `src/pages/sitemap.xml.ts`, `public/robots.txt`, `public/media/images/og.jpg` |
 

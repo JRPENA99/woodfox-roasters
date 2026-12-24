@@ -525,6 +525,7 @@ select.input {
   display: flex;
   align-items: center;
   gap: 1.25rem;
+  width: max-content;
   max-width: calc(100vw - 32px);
   padding: 0.9rem 1.25rem;
   background: var(--ink);

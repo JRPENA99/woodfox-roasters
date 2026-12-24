@@ -53,7 +53,7 @@ test('multiple items and quantities add up from catalogue prices', () => {
 
 test('bad or unavailable items are refused', () => {
   const bad = [
-    { ...line, id: 'coffee-03' }, { ...line, id: 'nope' }, { ...line, size: '5lb' }, { ...line, grind: 'x' },
+    { ...line, id: 'coffee-03' }, { ...line, id: 'nope' }, { ...line, size: '5lb' }, { ...line, grind: 'x' }, { ...line, id: 'coffee-02', grind: 'espresso' }, { ...line, id: 'coffee-02', size: '2lb' },
     { ...line, quantity: 0 }, { ...line, quantity: -1 }, { ...line, quantity: 1.5 }, { ...line, quantity: 21 }, { ...line, quantity: '2' },
     { ...line, subscription: '2w' }, null,
   ];

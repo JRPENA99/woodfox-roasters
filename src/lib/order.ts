@@ -26,7 +26,7 @@ export function buildOrder(input: unknown, products: Product[]): OrderResult {
     const size = product?.sizes.find((s) => s.id === sizeId);
     if (!product || !size || !isBuyable(product, size)) return fail('Something in your cart isn’t available right now.');
     const grind = grinds.find((g) => g.id === grindId);
-    if (!grind) return fail('Please choose whole bean or a grind.');
+    if (!grind || !product.grinds.includes(grind.id)) return fail('Please choose whole bean or a grind.');
     if (!Number.isInteger(quantity) || (quantity as number) < 1 || (quantity as number) > MAX_QTY)
       return fail(`Please choose a quantity from 1 to ${MAX_QTY}.`);
 

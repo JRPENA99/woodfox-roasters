@@ -7,9 +7,9 @@ import { commerce, site } from '../config/site';
 <Base title="Order" description="Your Woodfox Coffee order." noindex>
   <section class="section">
     <div class="wrap done" data-order data-url={commerce.checkoutUrl}>
-      <h1 class="h1" data-title>{commerce.enabled ? 'Checking your order…' : 'There’s no order here.'}</h1>
+      <h1 class="h1" data-title>{commerce.checkoutOpen ? 'Checking your order…' : 'There’s no order here.'}</h1>
       <p class="body-lg" role="status" data-text>
-        {commerce.enabled ? 'One moment while we confirm your payment.' : 'Online ordering isn’t open yet, so no payment has been taken.'}
+        {commerce.checkoutOpen ? 'One moment while we confirm your payment.' : 'Online ordering isn’t open yet, so no payment has been taken.'}
       </p>
       <p class="muted">Questions? Email <a href={site.ordersHref}>{site.ordersEmail}</a>.</p>
       <a class="btn" href="/#shop">Back to the shop</a>
@@ -17,7 +17,7 @@ import { commerce, site } from '../config/site';
   </section>
 </Base>
 
-{commerce.enabled && (
+{commerce.checkoutOpen && (
   <script>
     import { clearCart } from '../scripts/cart';
     import { money } from '../data/catalog';

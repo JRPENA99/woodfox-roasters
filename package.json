@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "dev:shop": "astro dev --port 4322 --mode shoptest",
+    "dev:shop": "astro dev --port 4323 --mode shoptest --ignore-lock",
+    "dev:stripe": "astro dev --port 4323 --mode stripetest --ignore-lock",
     "dev:checkout": "node scripts/checkout-dev.mjs",
     "build": "astro build",
     "preview": "astro preview",

@@ -5,7 +5,7 @@ import HomeHero from '../components/HomeHero.astro';
 import Photo from '../components/Photo.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { products } from '../data/catalog';
-import { commerce, site } from '../config/site';
+import { site } from '../config/site';
 ---
 
 <Base overlayHeader>
@@ -14,10 +14,10 @@ import { commerce, site } from '../config/site';
   <section class="shop" id="shop" aria-labelledby="shop-title">
     <div class="wrap">
       <h2 class="h2" id="shop-title">Our coffee</h2>
-      <div class="shelf">
-        {products.map((p) => <ProductCard product={p} eager sizes="(min-width: 700px) 30vw, 72vw" />)}
-      </div>
-      {!commerce.enabled && (
+      <ul class="shelf" role="list" data-wide={products.length > 3 ? "" : undefined}>
+        {products.map((p) => <li><ProductCard product={p} eager sizes="(min-width: 700px) 30vw, 46vw" /></li>)}
+      </ul>
+      {products.some((p) => p.status === 'placeholder') && (
         <p class="shop-note muted">
           Concept packaging shown.{' '}
           <a href={`${site.emailHref}?subject=${encodeURIComponent('Tell me when Woodfox launches')}`}>Email us</a> to hear when we launch.
@@ -43,10 +43,27 @@ import { commerce, site } from '../config/site';
   .shop h2 {
     margin-bottom: clamp(1.25rem, 1rem + 1.2vw, 2.25rem);
   }
+  /* One column on very narrow screens, two on phones, three or four when there's room. */
   .shelf {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 3rem clamp(1rem, 2.2vw, 2rem);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem clamp(0.75rem, 2.2vw, 2rem);
+  }
+  @media (min-width: 340px) {
+    .shelf {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 700px) {
+    .shelf {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: 3rem;
+    }
+  }
+  @media (min-width: 1100px) {
+    .shelf[data-wide] {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
   .shop-note {
     margin-top: 2rem;
@@ -86,23 +103,6 @@ import { commerce, site } from '../config/site';
     }
     .why-text {
       padding-left: var(--gutter);
-    }
-  }
-  @media (max-width: 700px) {
-    /* Phones: swipe through the bags, with the next one peeking in. */
-    .shelf {
-      grid-template-columns: none;
-      grid-auto-flow: column;
-      grid-auto-columns: min(72vw, 300px);
-      margin-inline: calc(var(--gutter) * -1);
-      padding-inline: var(--gutter);
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-padding-inline: var(--gutter);
-      scrollbar-width: none;
-    }
-    .shelf > :global(*) {
-      scroll-snap-align: start;
     }
   }
 </style>

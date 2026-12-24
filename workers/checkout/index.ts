@@ -78,7 +78,7 @@ async function createCheckout(request: Request, env: Env, mode: 'test' | 'live')
   const form = new URLSearchParams({
     mode: 'payment',
     success_url: `${env.SITE_URL}/order-confirmed/?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${env.SITE_URL}/checkout/`,
+    cancel_url: `${env.SITE_URL}/cart/`,
     'phone_number_collection[enabled]': 'true',
     'automatic_tax[enabled]': String(env.AUTOMATIC_TAX === 'true'),
   });

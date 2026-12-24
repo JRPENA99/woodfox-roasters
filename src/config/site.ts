@@ -87,11 +87,11 @@ export const heroVideo = {
 /**
  * Online ordering.
  *
- *  prelaunch  What the public site uses today. Coffees show as "Coming soon",
- *             nothing can be added to a cart, and no payment can be started.
- *  test       Only on your own computer, with `npm run dev:shop`. Uses made-up
- *             test prices so the cart and checkout can be tried. A built or
- *             published site can never be in this mode.
+ *  prelaunch  What the public site uses today. Coffees show as "Coming soon" and
+ *             "Price at launch". The cart works, but there is no checkout.
+ *  test       Only on your own computer: `npm run dev:shop` (sample prices, no
+ *             checkout) or `npm run dev:stripe` (also tries Stripe test mode).
+ *             A built or published site can never be in this mode.
  *  live       Only when `launch.open` is true AND `launch.checkoutUrl` is set.
  *
  * See docs/COMMERCE.md before changing `launch`.
@@ -105,7 +105,7 @@ const launch = {
 export type ShopMode = 'prelaunch' | 'test' | 'live';
 
 const mode: ShopMode =
-  import.meta.env.DEV && import.meta.env.MODE === 'shoptest'
+  import.meta.env.DEV && ['shoptest', 'stripetest'].includes(import.meta.env.MODE)
     ? 'test'
     : launch.open && launch.checkoutUrl
       ? 'live'
@@ -113,8 +113,8 @@ const mode: ShopMode =
 
 export const commerce = {
   mode,
-  /** True when the cart works (test or live). */
-  enabled: mode !== 'prelaunch',
+  /** Can a customer go on to pay? False on the public site until launch. */
+  checkoutOpen: mode === 'live' || (mode === 'test' && import.meta.env.MODE === 'stripetest'),
   checkoutUrl: mode === 'test' ? 'http://localhost:8787' : launch.checkoutUrl,
   currency: 'USD',
 };

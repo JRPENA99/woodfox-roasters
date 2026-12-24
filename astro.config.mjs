@@ -14,6 +14,7 @@ export default defineConfig({
     '/about': '/why-woodfox/',
     '/sourcing': '/why-woodfox/',
     '/lab-results': '/why-woodfox/#testing',
+    '/checkout': '/cart/',
     '/wholesale': '/contact/?topic=wholesale',
   },
   // Keeps Vite from resolving symlinked/redirected folders to a different path,

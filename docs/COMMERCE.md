@@ -1,7 +1,8 @@
 # Online store and Stripe checkout
 
-**Today: pre-launch.** Coffees show as "Coming soon", nothing can be added to a cart, and no payment
-can be started. The cart and Stripe checkout are built and tested, but not connected or switched on.
+**Today: pre-launch.** Coffees show as "Coming soon". Visitors can choose options and use the cart, but there are
+no prices and the checkout button is switched off, so no order or payment can be started.
+The Stripe checkout code is written and tested against a simulated Stripe, but not connected.
 
 ## How it works
 
@@ -24,33 +25,42 @@ separate function exists. It is written for Cloudflare Workers.
 | Shipping choices and rates | `workers/checkout/shipping.ts` |
 | Ordering switch | `launch` in `src/config/site.ts` |
 | Checkout function | `workers/checkout/index.ts` |
-| Automated tests | `tests/checkout.test.ts` |
+| Cart rules | `src/lib/cart-lines.ts` |
+| Automated tests | `tests/` |
 
 ## Safety locks
 
-- Test prices only exist while running `npm run dev:shop`. A built site can't use them.
+- Test prices only exist while running `npm run dev:shop` or `npm run dev:stripe`. A built site can't use them.
 - The function refuses live Stripe keys unless `ALLOW_LIVE_PAYMENTS` is `"true"`.
 - With a live key it uses real prices only, and refuses orders until real shipping rates are set.
 - Prices sent by a browser are never used.
 
 ## Try it on your computer
 
-Two terminals:
+To try the shop and cart:
 
 ```bash
-npm run dev:shop        # the site with test prices, http://localhost:4322
+npm run dev:shop        # sample prices, checkout closed: http://localhost:4323
+```
+
+To try Stripe as well, stop that and use two terminals:
+
+```bash
+npm run dev:stripe      # the same shop, with the checkout button on
 npm run dev:checkout    # the checkout function, http://localhost:8787
 ```
 
 Without a Stripe key, checkout says payments aren't connected. To see Stripe's test page, copy
 `.env.checkout.example` to `.env.checkout`, paste in a **test** secret key (starts `sk_test_`), and
-restart the second command. Pay with Stripe's test card `4242 4242 4242 4242`, any future date, any CVC.
+restart `npm run dev:checkout`. Pay with Stripe's test card `4242 4242 4242 4242`, any future date, any CVC.
 
 ## Adding a real coffee
 
 In `src/data/products.ts` fill in origin, region, species, variety, process, roast, notes and
 description. Set `status: 'available'`, and on each size you sell set `price` in cents (`2000` is $20)
-and `available: true`. To mark something sold out, set `status: 'sold-out'`.
+and `available: true`. List the grinds you offer in `grinds`.
+To mark a whole coffee sold out, set `status: 'sold-out'`; for one size, add `soldOut: true` to that size.
+Extra photos go in `gallery`.
 
 **Whenever a price or availability changes, publish the site and redeploy the function.** If only one
 is updated, checkout stops with "A price has changed" rather than charging the wrong amount.

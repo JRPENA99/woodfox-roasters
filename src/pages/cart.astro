@@ -1,0 +1,340 @@
+---
+/** The cart. Checkout stays closed until `commerce.checkoutOpen` is true (see src/config/site.ts). */
+import Base from '../layouts/Base.astro';
+import { commerce, site } from '../config/site';
+---
+
+<Base title="Your cart" description="Review the Woodfox coffees in your cart." noindex>
+  <section class="section-sm co">
+    <div class="wrap">
+      <h1 class="h1 title" tabindex="-1" data-heading>Your cart</h1>
+      <p class="sr-only" role="status" data-announce></p>
+
+      <div class="empty" data-empty>
+        <p class="lede">Your cart is empty.</p>
+        <a class="btn" href="/#shop">Shop coffee</a>
+      </div>
+
+      <div class="layout" data-filled hidden>
+        <div class="lines-col">
+          <ul class="lines" role="list" data-lines></ul>
+          <a class="link" href="/#shop">← Keep shopping</a>
+        </div>
+
+        <aside class="summary" aria-labelledby="summary-title">
+          <h2 class="label" id="summary-title">Summary</h2>
+          <dl class="totals">
+            <div><dt>Bags</dt><dd data-count></dd></div>
+            <div><dt>Subtotal</dt><dd data-subtotal></dd></div>
+          </dl>
+          {commerce.checkoutOpen ? (
+            <>
+              <button class="btn pay" type="button" data-pay data-url={commerce.checkoutUrl}>Check out securely</button>
+              <p class="pay-status" role="status" data-pay-status></p>
+              <p class="trust muted">Shipping and tax are added at checkout. You’ll pay on Stripe’s secure page.</p>
+            </>
+          ) : (
+            <>
+              <button class="btn pay" type="button" disabled>Checkout not open yet</button>
+              <p class="trust muted">
+                We’re not taking orders or payments yet. Your cart is saved on this device.{' '}
+                <a href={`${site.emailHref}?subject=${encodeURIComponent('Tell me when Woodfox launches')}`}>Email us</a> to hear when we launch.
+              </p>
+            </>
+          )}
+        </aside>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { getCart, setQty } from '../scripts/cart';
+  import { count, keyOf, MAX_QTY, subtotal, unitPrice, type Line } from '../lib/cart-lines';
+  import { getProduct, grinds, money, products } from '../data/catalog';
+
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const linesEl = $('[data-lines]');
+
+  function lineHTML(l: Line) {
+    const p = getProduct(l.id)!;
+    const size = p.sizes.find((s) => s.id === l.size)!.label;
+    const grind = grinds.find((g) => g.id === l.grind)!.label;
+    const price = unitPrice(l, products);
+    const key = keyOf(l);
+    const what = `${p.name}, ${size}, ${grind}`;
+    const thumb = p.image ? `<img src="${p.image.base}-560.webp" alt="" width="${p.image.width}" height="${p.image.height}">` : '';
+    return `<li class="line">
+      <a href="/coffee/${p.id}/" class="thumb" style="background:${p.backdrop}" tabindex="-1" aria-hidden="true">${thumb}</a>
+      <div class="line-info">
+        <div class="line-top">
+          <div>
+            <a class="line-name" href="/coffee/${p.id}/">${p.name}</a>
+            <p class="muted small">${size} · ${grind}</p>
+            ${price === null ? '<p class="soon">Coming soon</p>' : `<p class="muted small">${money(price)} each</p>`}
+          </div>
+          <p class="line-price">${price === null ? '<span class="muted small">Price at launch</span>' : money(price * l.qty)}</p>
+        </div>
+        <div class="line-controls">
+          <div class="qty" role="group" aria-label="Quantity of ${what}">
+            <button type="button" data-q="${key}" data-d="-1" aria-label="One fewer"${l.qty <= 1 ? ' disabled' : ''}>−</button>
+            <span>${l.qty}</span>
+            <button type="button" data-q="${key}" data-d="1" aria-label="One more"${l.qty >= MAX_QTY ? ' disabled' : ''}>+</button>
+          </div>
+          <button type="button" class="remove" data-remove="${key}" aria-label="Remove ${what}">Remove</button>
+        </div>
+      </div>
+    </li>`;
+  }
+
+  function render() {
+    const lines = getCart();
+    $('[data-empty]').hidden = lines.length > 0;
+    $('[data-filled]').hidden = lines.length === 0;
+    linesEl.innerHTML = lines.map(lineHTML).join('');
+    const total = subtotal(lines, products);
+    $('[data-count]').textContent = String(count(lines));
+    $('[data-subtotal]').textContent = total === null ? 'Announced at launch' : money(total);
+  }
+
+  linesEl.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const q = t.closest<HTMLElement>('[data-q]');
+    const r = t.closest<HTMLElement>('[data-remove]');
+    if (q) {
+      const { q: key, d } = q.dataset;
+      const line = getCart().find((l) => keyOf(l) === key);
+      if (!line) return;
+      const qty = line.qty + Number(d);
+      setQty(key!, qty);
+      $('[data-announce]').textContent = `Quantity ${qty}`;
+      // The list is redrawn, so put keyboard focus back where it was.
+      const same = [...linesEl.querySelectorAll<HTMLButtonElement>('[data-q]')].filter((b) => b.dataset.q === key);
+      (same.find((b) => b.dataset.d === d && !b.disabled) ?? same.find((b) => !b.disabled))?.focus();
+    }
+    if (r) {
+      setQty(r.dataset.remove!, 0);
+      $('[data-announce]').textContent = 'Removed from your cart';
+      $('[data-heading]').focus({ preventScroll: true });
+    }
+  });
+
+  document.addEventListener('cart:change', render);
+  render();
+</script>
+
+{commerce.checkoutOpen && (
+  <script>
+    import { getCart } from '../scripts/cart';
+    import { subtotal } from '../lib/cart-lines';
+    import { products } from '../data/catalog';
+
+    const pay = document.querySelector<HTMLButtonElement>('[data-pay]');
+    const payStatus = document.querySelector<HTMLElement>('[data-pay-status]');
+    pay?.addEventListener('click', async () => {
+      const lines = getCart();
+      if (!lines.length || !payStatus) return;
+      pay.disabled = true;
+      payStatus.textContent = 'Opening secure checkout…';
+      let message = 'We couldn’t reach checkout. Nothing was charged. Please try again.';
+      try {
+        const res = await fetch(`${pay.dataset.url}/checkout`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          // Prices are looked up again on the server; the subtotal only lets it notice a change.
+          body: JSON.stringify({
+            items: lines.map((l) => ({ id: l.id, size: l.size, grind: l.grind, quantity: l.qty })),
+            expectedSubtotal: subtotal(lines, products),
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && String(data.url).startsWith('https://checkout.stripe.com/')) {
+          location.href = data.url;
+          return;
+        }
+        if (data.error) message = data.error;
+      } catch {
+        /* keep the default message */
+      }
+      payStatus.textContent = message;
+      pay.disabled = false;
+    });
+  </script>
+)}
+
+<style>
+  .title {
+    margin: 0 0 2.5rem;
+  }
+  .empty {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+    padding-block: 2rem 4rem;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+  .layout[hidden],
+  .empty[hidden] {
+    display: none;
+  }
+  .lines-col {
+    display: grid;
+    gap: 1.75rem;
+    justify-items: start;
+  }
+  .lines {
+    width: 100%;
+    border-top: 1px solid var(--line);
+  }
+  .lines :global(.line) {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .lines :global(.thumb) {
+    aspect-ratio: 4 / 5;
+    display: grid;
+    place-items: center;
+  }
+  .lines :global(.thumb img) {
+    width: 80%;
+    height: 88%;
+    object-fit: contain;
+  }
+  .lines :global(.line-info) {
+    min-width: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .lines :global(.line-top) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+  .lines :global(.line-top > div) {
+    min-width: 0;
+  }
+  .lines :global(.line-name) {
+    font-family: var(--serif);
+    font-size: var(--step-1);
+    text-decoration: none;
+  }
+  .lines :global(.soon) {
+    color: var(--cherry);
+    font-size: 0.875rem;
+  }
+  .lines :global(.small) {
+    font-size: 0.875rem;
+  }
+  .lines :global(.line-price) {
+    text-align: right;
+    white-space: nowrap;
+  }
+  /* Phones: the price always sits under the details, so every line looks the same. */
+  @media (max-width: 600px) {
+    .lines :global(.line-top) {
+      display: grid;
+    }
+    .lines :global(.line-price) {
+      text-align: left;
+    }
+  }
+  .lines :global(.line-controls) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+  }
+  .lines :global(.qty) {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid rgb(28 34 25 / 0.3);
+  }
+  .lines :global(.qty button) {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  .lines :global(.qty button:disabled) {
+    color: rgb(28 34 25 / 0.3);
+    cursor: not-allowed;
+  }
+  .lines :global(.qty span) {
+    min-width: 1.75rem;
+    text-align: center;
+  }
+  .lines :global(.remove) {
+    margin-left: auto;
+    background: none;
+    border: 0;
+    min-height: 44px;
+    padding: 0 0.25rem;
+    font-size: 0.875rem;
+    text-decoration: underline;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .summary {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+    background: var(--paper-light);
+    border: 1px solid var(--line);
+  }
+  .totals div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.6rem;
+    font-size: 0.9375rem;
+  }
+  .pay {
+    width: 100%;
+  }
+  .pay-status {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .pay-status:empty {
+    display: none;
+  }
+  .pay:disabled {
+    opacity: 1;
+    background: transparent;
+    color: var(--ink);
+    border-color: rgb(28 34 25 / 0.4);
+  }
+  .trust a {
+    color: var(--ink);
+  }
+  .trust {
+    font-size: 0.8125rem;
+  }
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .summary {
+      position: static;
+    }
+  }
+  @media (max-width: 480px) {
+    .lines :global(.line) {
+      grid-template-columns: 64px minmax(0, 1fr);
+      gap: 1rem;
+    }
+  }
+</style>

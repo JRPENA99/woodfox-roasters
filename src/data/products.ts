@@ -10,6 +10,7 @@
  *  - set `status` to 'available' (or 'upcoming' / 'sold-out')
  *  - fill in origin, region, species, process, roast, notes and description
  *  - give each size a `price` (in cents: 2000 = $20) and `available: true`
+ *  - list the grinds you really offer in `grinds`
  *  - publish the site AND redeploy the checkout function, so both use the new price
  *
  * Pages should import from './catalog', which adds test prices in test mode.
@@ -23,7 +24,10 @@ export type Size = {
   label: string;
   /** Price in cents. Leave undefined until confirmed. */
   price?: number;
+  /** True once this size is really on sale. */
   available: boolean;
+  /** Temporarily out of stock: shown, but can't be chosen. */
+  soldOut?: boolean;
 };
 
 export type Status = 'placeholder' | 'upcoming' | 'available' | 'sold-out';
@@ -43,16 +47,17 @@ export type Product = {
   notes: string[];
   description: string;
   sizes: Size[];
+  /** Ids from `grinds` below. List only what this coffee is offered in. */
+  grinds: string[];
   /**
    * Packaging image. `base` is the path without size/extension; the site expects
    * `<base>-560.webp`, `<base>-1120.webp` and `<base>.png` (transparent background).
    */
   image?: { base: string; alt: string; width: number; height: number };
-  /** Extra photographs shown under the bag on the product page. */
+  /** Extra pictures (4:5) for the product page. Visitors tap small versions to switch between them. */
   gallery?: { src: string; alt: string }[];
   /** Soft backdrop behind the bag. */
   backdrop: string;
-  subscribable: boolean;
 };
 
 const planSizes = (): Size[] => [
@@ -82,8 +87,9 @@ export const products: Product[] = [
     description: conceptDescription,
     sizes: planSizes(),
     image: pkg('single-origin', 'Woodfox Coffee Single Origin packaging concept: a forest-green bag with a copper fox and mountain landscape'),
+    gallery: [{ src: '/media/images/products/single-origin-detail.webp', alt: 'Close-up of the green bag: copper fox, Woodfox wordmark and mountains' }],
     backdrop: '#e6e0d1',
-    subscribable: true,
+    grinds: ['whole', 'filter', 'espresso'], // planned: OWNER TO CONFIRM
   },
   {
     id: 'coffee-02',
@@ -94,8 +100,9 @@ export const products: Product[] = [
     description: conceptDescription,
     sizes: planSizes(),
     image: pkg('house-blend-01', 'Woodfox Coffee House Blend No. 01 packaging concept: a cream bag with an engraved forest and lake scene'),
+    gallery: [{ src: '/media/images/products/house-blend-01-detail.webp', alt: 'Close-up of the cream bag: engraved fox and Woodfox wordmark' }],
     backdrop: '#dfe3d6',
-    subscribable: true,
+    grinds: ['whole', 'filter', 'espresso'], // planned: OWNER TO CONFIRM
   },
   {
     id: 'coffee-03',
@@ -106,8 +113,9 @@ export const products: Product[] = [
     description: conceptDescription,
     sizes: planSizes(),
     image: pkg('espresso-blend', 'Woodfox Coffee Espresso Blend packaging concept: a black bag with a copper fox and snow-capped mountains'),
+    gallery: [{ src: '/media/images/products/espresso-blend-detail.webp', alt: 'Close-up of the black bag: copper fox, Woodfox wordmark and snowy peaks' }],
     backdrop: '#ebe4d6',
-    subscribable: true,
+    grinds: ['whole', 'filter', 'espresso'], // planned: OWNER TO CONFIRM
   },
 ];
 
@@ -124,7 +132,8 @@ export const money = (cents: number, currency = 'USD') =>
   );
 
 /** Can this exact size be bought right now? The checkout function uses this too. */
-export const isBuyable = (p: Product, s: Size) => p.status === 'available' && s.available && s.price != null && s.price > 0;
+export const isBuyable = (p: Product, s: Size) => 
+  p.status === 'available' && s.available && !s.soldOut && s.price != null && s.price > 0;
 
 /** Lowest confirmed price, or null when no price is set. */
 export const fromPrice = (p: Product) => {
@@ -132,18 +141,10 @@ export const fromPrice = (p: Product) => {
   return prices.length ? Math.min(...prices) : null;
 };
 
-/** Subscriptions are planned but switched off; the checkout function refuses them for now. */
-export const subscription = {
-  enabled: false,
-  discount: 0,
-  frequencies: [
-    { id: '2w', label: 'Every 2 weeks' },
-    { id: '4w', label: 'Every 4 weeks' },
-  ],
-};
-
+/** Every grind the shop knows about. Each coffee lists the ones it offers. */
+export const WHOLE_BEAN = 'whole';
 export const grinds = [
-  { id: 'whole', label: 'Whole bean' },
-  { id: 'filter', label: 'Ground for filter' },
-  { id: 'espresso', label: 'Ground for espresso' },
+  { id: WHOLE_BEAN, label: 'Whole bean', short: 'Whole bean' },
+  { id: 'filter', label: 'Ground for filter', short: 'Filter' },
+  { id: 'espresso', label: 'Ground for espresso', short: 'Espresso' },
 ];
