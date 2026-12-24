@@ -1,0 +1,65 @@
+---
+/** Customers land here after paying on Stripe. It asks the checkout function whether the payment really went through. */
+import Base from '../layouts/Base.astro';
+import { commerce, site } from '../config/site';
+---
+
+<Base title="Order" description="Your Woodfox Coffee order." noindex>
+  <section class="section">
+    <div class="wrap done" data-order data-url={commerce.checkoutUrl}>
+      <h1 class="h1" data-title>{commerce.enabled ? 'Checking your order…' : 'There’s no order here.'}</h1>
+      <p class="body-lg" role="status" data-text>
+        {commerce.enabled ? 'One moment while we confirm your payment.' : 'Online ordering isn’t open yet, so no payment has been taken.'}
+      </p>
+      <p class="muted">Questions? Email <a href={site.ordersHref}>{site.ordersEmail}</a> or call <a href={site.phoneHref}>{site.phone}</a>.</p>
+      <a class="btn" href="/coffee/">Back to the shop</a>
+    </div>
+  </section>
+</Base>
+
+{commerce.enabled && (
+  <script>
+    import { clearCart } from '../scripts/cart';
+    import { money } from '../data/catalog';
+
+    const box = document.querySelector<HTMLElement>('[data-order]')!;
+    const show = (title: string, text: string) => {
+      box.querySelector('[data-title]')!.textContent = title;
+      box.querySelector('[data-text]')!.textContent = text;
+    };
+    const id = new URLSearchParams(location.search).get('session_id');
+
+    (async () => {
+      if (!id) return show('There’s no order here.', 'This page appears after you check out.');
+      try {
+        const res = await fetch(`${box.dataset.url}/order?session_id=${encodeURIComponent(id)}`);
+        if (!res.ok) throw new Error();
+        const order = await res.json();
+        if (order.paid) {
+          clearCart();
+          show('Thank you. Your order is in.', `${order.test ? 'Test order, no real money moved. ' : ''}We received your payment of ${money(order.total)}. A receipt is on its way to your email.`);
+        } else if (order.status === 'complete') {
+          clearCart();
+          show('Your payment is processing.', 'Some banks take a little longer. We’ll email you once it clears.');
+        } else {
+          show('This order wasn’t finished.', 'You haven’t been charged, and your cart is still saved.');
+        }
+      } catch {
+        show('We couldn’t check your order.', 'If you finished paying, your receipt email is your confirmation. Please don’t pay twice.');
+      }
+    })();
+  </script>
+)}
+
+<style>
+  .done {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+    align-content: center;
+    min-height: 45vh;
+  }
+  .body-lg {
+    max-width: 40rem;
+  }
+</style>

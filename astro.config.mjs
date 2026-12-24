@@ -7,8 +7,8 @@ export default defineConfig({
   site: 'https://woodfoxcoffee.com',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
-  // The preview shop moved into Our Coffee.
-  redirects: { '/shop': '/coffee/' },
+  // Old addresses that still work.
+  redirects: { '/shop': '/coffee/', '/sourcing': '/why-woodfox/' },
   // Keeps Vite from resolving symlinked/redirected folders to a different path,
   // which silently drops CSS from the build. Harmless everywhere else.
   vite: { resolve: { preserveSymlinks: true } },

@@ -1,6 +1,7 @@
 ---
 import Wordmark from './Wordmark.astro';
-import { nav, commerce, site } from '../config/site';
+import CartIcon from './CartIcon.astro';
+import { nav, secondaryNav, site } from '../config/site';
 
 interface Props {
   overlay?: boolean;
@@ -17,7 +18,7 @@ const right = nav.slice(3);
   <div class="bar wrap">
     <nav class="nav nav-left" aria-label="Primary">
       {left.map((item) => (
-        <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.short ?? item.label}</a>
+        <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
       ))}
     </nav>
 
@@ -31,11 +32,11 @@ const right = nav.slice(3);
           <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
         ))}
       </nav>
-      {commerce.enabled && <a href="/checkout/" class="cta cart-link" aria-label="Cart" aria-current={isCurrent('/checkout/') ? 'page' : undefined}>Cart <span class="cart-count" data-cart-count>0</span></a>}
+      <CartIcon current={isCurrent('/checkout/')} />
     </div>
 
     <div class="mobile-actions">
-      {commerce.enabled && <a href="/checkout/" class="cart-mobile label" aria-label="Cart">Cart <span class="cart-count" data-cart-count>0</span></a>}
+      <CartIcon current={isCurrent('/checkout/')} />
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
       <span class="menu-icon" aria-hidden="true"><span></span><span></span></span>
       <span class="menu-text">Menu</span>
@@ -47,7 +48,7 @@ const right = nav.slice(3);
     <nav aria-label="Mobile">
       <ul role="list">
         <li><a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a></li>
-        {nav.map((item) => (
+        {[...nav, ...secondaryNav].map((item) => (
           <li><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
         ))}
       </ul>
@@ -128,20 +129,6 @@ const right = nav.slice(3);
   .nav a[aria-current='page']::after {
     transform: scaleX(1);
   }
-  .nav .cta {
-    padding: 0.7rem 1.1rem;
-    border: 1px solid currentColor;
-    transition: background 0.25s, color 0.25s, border-color 0.25s;
-  }
-  .nav .cta::after {
-    display: none;
-  }
-  .nav .cta:hover {
-    background: var(--cherry);
-    border-color: var(--cherry);
-    color: var(--paper);
-  }
-
   .brand {
     text-decoration: none;
     padding: 0.5rem;
@@ -152,30 +139,6 @@ const right = nav.slice(3);
     align-items: center;
     gap: 1.25rem;
     justify-self: end;
-  }
-  .cart-mobile {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: 44px;
-    text-decoration: none;
-  }
-  .cart-count {
-    display: inline-grid;
-    place-items: center;
-    min-width: 1.35rem;
-    height: 1.35rem;
-    padding: 0 0.3rem;
-    border: 1px solid currentColor;
-    border-radius: 999px;
-    font-size: 0.625rem;
-    letter-spacing: 0;
-    line-height: 1;
-  }
-  .cart-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
   }
   .menu-btn {
     display: none;
@@ -231,9 +194,9 @@ const right = nav.slice(3);
   }
   .mobile-menu li a {
     display: block;
-    padding: 0.85rem 0;
+    padding: 0.75rem 0;
     font-family: var(--serif);
-    font-size: clamp(1.75rem, 7vw, 2.5rem);
+    font-size: clamp(1.625rem, 6.5vw, 2.25rem);
     font-weight: 380;
     letter-spacing: -0.01em;
     text-decoration: none;

@@ -19,34 +19,27 @@ import { heroVideo } from '../config/site';
   <div class="shade" aria-hidden="true"></div>
 
   <div class="content wrap">
-    <p class="label eyebrow">Woodfox Coffee · Houston</p>
     <h1 id="hero-title" class="display">Coffee you can <em>actually taste.</em></h1>
-    <p class="sub">Small-batch roasting in Houston. First bags coming soon.</p>
+    <p class="sub">Small-batch specialty coffee from Houston. First bags coming soon.</p>
     <div class="ctas">
-      <a class="btn btn-light" href="/coffee/">See the coffee</a>
-      <a class="btn btn-ghost-light" href="/about/">Meet Woodfox</a>
+      <a class="btn btn-light" href="/coffee/">Shop coffee</a>
+      <a class="btn btn-ghost-light" href="/why-woodfox/">Why Woodfox</a>
     </div>
   </div>
 
-  <div class="foot wrap">
-    <p class="label">Roasted in Houston, Texas</p>
-    <div class="foot-actions">
-      <button class="video-btn" type="button" data-video-toggle hidden aria-label="Pause background video">
-        <svg class="i-pause" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1" width="2.5" height="10" fill="currentColor"></rect><rect x="7.5" y="1" width="2.5" height="10" fill="currentColor"></rect></svg>
-        <svg class="i-play" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1v10l8-5z" fill="currentColor"></path></svg>
-      </button>
-      <a class="scroll label" href="#intro">Scroll <span aria-hidden="true">↓</span></a>
-    </div>
-  </div>
+  <button class="video-btn" type="button" data-video-toggle hidden aria-label="Pause background video">
+    <svg class="i-pause" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1" width="2.5" height="10" fill="currentColor"></rect><rect x="7.5" y="1" width="2.5" height="10" fill="currentColor"></rect></svg>
+    <svg class="i-play" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1v10l8-5z" fill="currentColor"></path></svg>
+  </button>
 </section>
 
 <style>
   .hero {
     position: relative;
-    min-height: 100vh;
-    min-height: 100svh;
+    /* Short enough that the coffee below is already in view. */
+    min-height: clamp(440px, 66vh, 680px);
+    min-height: clamp(440px, 66svh, 680px);
     display: grid;
-    grid-template-rows: 1fr auto;
     color: var(--paper);
     background: var(--coffee);
     overflow: hidden;
@@ -89,22 +82,18 @@ import { heroVideo } from '../config/site';
 
   .content {
     align-self: end;
-    padding-top: calc(var(--header-h) + 3rem);
-    padding-bottom: clamp(2.5rem, 2rem + 3vw, 4.5rem);
-  }
-  .eyebrow {
-    margin-bottom: 1.5rem;
-    opacity: 0.88;
+    padding-top: calc(var(--header-h) + 2rem);
+    padding-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
   }
   h1 {
     max-width: 14ch;
-    font-size: clamp(3rem, 1.8rem + 6vw, 7.5rem);
+    font-size: clamp(2.75rem, 1.8rem + 4vw, 5.5rem);
     animation: rise 1.4s 0.2s var(--ease) both;
   }
   .sub {
-    margin-top: 1.25rem;
+    margin-top: 1rem;
     font-family: var(--serif);
-    font-size: var(--step-2);
+    font-size: var(--step-1);
     font-weight: 360;
     opacity: 0.92;
     animation: rise 1.4s 0.35s var(--ease) both;
@@ -113,7 +102,7 @@ import { heroVideo } from '../config/site';
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-top: 2rem;
+    margin-top: 1.5rem;
     animation: rise 1.4s 0.5s var(--ease) both;
   }
   .btn-ghost-light {
@@ -131,32 +120,14 @@ import { heroVideo } from '../config/site';
     font-weight: 330;
   }
 
-  .foot {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    padding-block: 1.25rem 1.5rem;
-    border-top: 1px solid rgb(245 244 239 / 0.25);
-  }
-  .foot .label {
-    font-size: 0.6875rem;
-    opacity: 0.85;
-  }
-  .foot-actions {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-  }
-  .scroll {
-    text-decoration: none;
-    font-size: 0.6875rem;
-  }
   .video-btn {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 1.5rem;
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     border: 1px solid rgb(245 244 239 / 0.5);
     border-radius: 50%;
     background: transparent;
@@ -178,19 +149,12 @@ import { heroVideo } from '../config/site';
 
   @keyframes rise {
     from {
-      opacity: 0;
       transform: translateY(24px);
     }
   }
   @keyframes settle {
     from {
       transform: scale(1.06);
-    }
-  }
-
-  @media (max-width: 600px) {
-    .foot > .label {
-      max-width: 22ch;
     }
   }
 </style>

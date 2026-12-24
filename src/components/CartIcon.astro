@@ -1,0 +1,48 @@
+---
+/** Cart link for the header. The count only appears when something is in the cart. */
+interface Props {
+  current?: boolean;
+}
+const { current = false } = Astro.props;
+---
+
+<a href="/checkout/" class="cart" aria-label="Cart" aria-current={current ? 'page' : undefined}>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+    <path d="M5 8h14l1 12.5H4L5 8Z"></path>
+    <path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3" stroke-linecap="round"></path>
+  </svg>
+  <span class="count" data-cart-count hidden>0</span>
+</a>
+
+<style>
+  .cart {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -11px;
+    padding: 0;
+    color: inherit;
+  }
+  .count {
+    position: absolute;
+    top: 3px;
+    right: 1px;
+    display: grid;
+    place-items: center;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding-inline: 0.25rem;
+    border-radius: 999px;
+    background: var(--cherry);
+    color: var(--paper);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1;
+  }
+  .count[hidden] {
+    display: none;
+  }
+</style>

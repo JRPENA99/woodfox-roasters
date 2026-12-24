@@ -2,23 +2,24 @@
 import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
 import Photo from '../components/Photo.astro';
+import { site } from '../config/site';
 
 const values = [
   {
-    title: 'Taste it first',
-    text: 'Nothing gets the Woodfox name until we’ve cupped it, argued about it and liked it.',
+    title: 'Taste first',
+    text: 'A coffee has to earn the Woodfox name in the cup. If we don’t love it, we won’t sell it.',
   },
   {
-    title: 'Same bag, same coffee',
-    text: 'Every roast is logged, so the coffee you liked last month tastes the same this month.',
+    title: 'Follow the season',
+    text: 'Coffee is a harvest. We’d rather change the menu than sell you something old.',
   },
   {
-    title: 'Credit the farm',
-    text: 'A lot of skilled people touch a coffee before we do. A good roast shows off their work instead of covering it up.',
+    title: 'Roast with care',
+    text: 'Small batches, light to medium, with notes on each one so a good roast can be repeated.',
   },
   {
-    title: 'Stay local',
-    text: 'We want to meet the people drinking our coffee. Expect to find us at Houston markets, pop-ups and cuppings.',
+    title: 'Show our work',
+    text: 'Where it grew, how we roasted it and, once testing starts, what the laboratory found.',
   },
 ];
 ---
@@ -30,7 +31,7 @@ const values = [
   <PageIntro
     label="Our Story"
     title="A Houston roaster, <em>just getting started.</em>"
-    lede="Woodfox is a small coffee company with a simple goal: roast coffee we’d be proud to hand to a friend, and do it right here in Houston."
+    lede="Woodfox is a small coffee company with a simple goal: choose good coffee, roast it thoughtfully and be straight with people about what’s in the bag."
     image="terraces"
   />
 
@@ -46,11 +47,11 @@ const values = [
           least we can do is roast them well.
         </p>
         <p>
-          So we keep it simple. We look for coffees from places that grow great ones, roast them in small batches, keep
-          notes on every roast, and taste the results before anything goes in a bag.
+          So we keep it simple: look for coffees with real character, from Africa to Mexico, Central and South America,
+          roast them in small batches, and taste the results before anything goes in a bag.
         </p>
         <p>
-          We’re still early. The roaster is new, the first coffees are being chosen, and the bags you see on this site
+          We’re still early. The first coffees are being chosen, and the bags you see on this site
           are designs, not finished products. If you want to follow along, or just talk coffee, we’d love to hear from
           you.
         </p>
@@ -82,18 +83,18 @@ const values = [
   <section class="section-sm next" aria-label="Continue exploring">
     <div class="wrap next-grid">
       <a href="/coffee/" class="next-card">
-        <span class="label muted">Our Coffee</span>
-        <span class="h3">See the coffee</span>
+        <span class="h3">Shop the coffee</span>
+        <span class="muted">Our first three, coming soon.</span>
         <span class="arrow" aria-hidden="true">→</span>
       </a>
-      <a href="/sourcing/" class="next-card">
-        <span class="label muted">Sourcing &amp; Roasting</span>
-        <span class="h3">How we pick and roast</span>
+      <a href="/why-woodfox/" class="next-card">
+        <span class="h3">Why Woodfox</span>
+        <span class="muted">Species, origin and roast, explained.</span>
         <span class="arrow" aria-hidden="true">→</span>
       </a>
       <a href="/wholesale/" class="next-card">
-        <span class="label muted">Wholesale</span>
-        <span class="h3">Pour it at your place</span>
+        <span class="h3">Wholesale</span>
+        <span class="muted">For cafés, restaurants, shops and offices. Or email {site.ordersEmail}.</span>
         <span class="arrow" aria-hidden="true">→</span>
       </a>
     </div>

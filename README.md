@@ -11,7 +11,9 @@ Requires Node.js 20+.
 npm install
 npm run dev        # local preview at http://localhost:4321
 npm run build      # production build into dist/
-npx astro check    # type and template checks
+npm run check      # type and template checks
+npm test           # checkout tests
+npm run dev:shop   # try the cart with made-up test prices (see docs/COMMERCE.md)
 ```
 
 Pushing to `main` deploys automatically (see `docs/DEPLOY.md`).
@@ -22,8 +24,11 @@ Pushing to `main` deploys automatically (see `docs/DEPLOY.md`).
 | --- | --- |
 | Company details, navigation, form delivery, ordering switch | `src/config/site.ts` |
 | Coffees (data-driven catalogue) | `src/data/products.ts` |
+| Laboratory results | `src/data/labResults.ts` |
+| Scientific sources | `src/data/science.ts` |
+| Stripe checkout function (not deployed) | `workers/checkout/` |
 | Every photo | `src/data/images.ts` |
-| Pages | `src/pages/` — home, `coffee/`, `sourcing`, `about` (Our Story), `wholesale`, `contact`, `privacy`, `terms`, `shipping`, `returns`, `checkout` |
+| Pages | `src/pages/`: home, `coffee/` (Shop), `why-woodfox`, `lab-results`, `about` (Our Story), `wholesale`, `contact`, `checkout` (cart), `order-confirmed`, policies |
 | Shared pieces (header, footer, forms, cards) | `src/components/` |
 | Colours, type, spacing | `src/styles/global.css` (variables at the top) |
 | JavaScript | `src/scripts/site.ts` (menu, video, forms), `src/scripts/cart.ts` (only when ordering is on) |
@@ -41,15 +46,15 @@ Type: Source Serif 4 and Inter, self-hosted. Product imagery uses the packaging 
 
 - **Contact:** hello@woodfoxcoffee.com (general), orders@woodfoxcoffee.com (orders, shipping, wholesale), 713-742-2709 → `src/config/site.ts`; both inboxes must exist (see `docs/FORMS.md`)
 - **Logo:** the fox seal artwork isn't in the project yet; the header uses a text wordmark
-- **Coffees:** the three entries are packaging concepts, labelled "In development" → `src/data/products.ts`
+- **Coffees:** the three entries are packaging concepts, labelled "Coming soon" → `src/data/products.ts`
 - **Photography:** most images are Unsplash stand-ins (the hero film and still are Woodfox's own) → `docs/MEDIA.md`
 - **Policies:** Privacy, Terms, Shipping and Returns are drafts with highlighted items to confirm
-- **Social links:** none listed until confirmed
-- **Online ordering:** off until a provider is approved → `docs/COMMERCE.md`
+- **Social links:** Instagram is live; TikTok, Facebook and LinkedIn appear once their links are added → `socialAccounts` in `src/config/site.ts`
+- **Online ordering:** off until Stripe is set up and approved → `docs/COMMERCE.md`
 
 ## Docs
 
-`docs/DEPLOY.md` (GitHub Pages, GoDaddy domains) · `docs/FORMS.md` · `docs/COMMERCE.md` · `docs/MEDIA.md`
+`docs/DEPLOY.md` (GitHub Pages, GoDaddy domains) · `docs/FORMS.md` · `docs/COMMERCE.md` · `docs/LAB-RESULTS.md` · `docs/MEDIA.md`
 
 ## Note on `preserveSymlinks`
 

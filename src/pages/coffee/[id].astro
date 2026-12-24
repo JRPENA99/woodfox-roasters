@@ -1,15 +1,16 @@
 ---
 /**
  * Coffee detail page, generated for every product in src/data/products.ts.
- * With ordering off, it shows details and an inquiry link only. With ordering
- * on (src/config/site.ts → commerce.enabled), it adds size/grind/purchase
- * options and an add-to-cart button for sizes that are available and priced.
+ * Before launch the size, grind and quantity choices are visible but switched
+ * off. They work once ordering is open and a size is available with a price.
  */
 import Base from '../../layouts/Base.astro';
 import ProductImage from '../../components/ProductImage.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { products, grinds, subscription, money, statusLabel, type Product } from '../../data/products';
-import { commerce } from '../../config/site';
+import { products, grinds, isBuyable, money, statusLabel, type Product } from '../../data/catalog';
+import { reportsFor } from '../../data/labResults';
+import { productSchema } from '../../lib/productSchema';
+import { commerce, site } from '../../config/site';
 
 export function getStaticPaths() {
   return products.map((product) => ({ params: { id: product.id }, props: { product } }));
@@ -17,92 +18,97 @@ export function getStaticPaths() {
 
 const { product: p } = Astro.props as { product: Product };
 const placeholder = p.status === 'placeholder';
-const buyable = commerce.enabled && p.status === 'available' && p.sizes.some((s) => s.available && s.price != null);
-const sellSizes = p.sizes.filter((s) => s.available && s.price != null);
+const buyable = commerce.enabled && p.sizes.some((s) => isBuyable(p, s));
+const firstSize = p.sizes.find((s) => isBuyable(p, s))?.id ?? p.sizes[0]?.id;
+const reports = reportsFor(p.id);
+const notifyHref = `${site.emailHref}?subject=${encodeURIComponent(`Tell me when ${p.name} is ready`)}`;
 const related = products.filter((x) => x.id !== p.id).slice(0, 3);
 
 const facts = [
   ['Origin', [p.region, p.origin].filter(Boolean).join(', ') || 'To be announced'],
   ['Species', p.species || 'To be announced'],
+  ...(p.variety ? [['Variety', p.variety]] : []),
   ['Process', p.process || 'To be announced'],
   ['Roast', p.roast],
   ['Tasting notes', p.notes.length ? p.notes.join(', ') : 'To be announced'],
-  ['Sizes', p.sizes.map((s) => `${s.label}${s.available ? '' : ' (not yet available)'}`).join(' · ')],
 ];
+
+const schema = buyable && commerce.mode === 'live' ? productSchema(p) : undefined;
 ---
 
 <Base
-  title={placeholder ? `${p.name} (in development)` : p.name}
+  title={placeholder ? `${p.name} (coming soon)` : p.name}
   description={placeholder ? `${p.name}: a first look at an upcoming Woodfox coffee, roasted in Houston. Not for sale yet.` : p.description}
   noindex={placeholder}
+  schema={schema}
 >
-  <section class="section-sm pdp">
+  <section class="pdp">
     <div class="wrap grid-12">
       <div class="gallery">
         <ProductImage product={p} variant="hero" eager sizes="(min-width: 900px) 46vw, 92vw" />
+        {p.gallery?.map((g) => <img class="extra" src={g.src} alt={g.alt} loading="lazy" decoding="async" />)}
+        {placeholder && (
+          <p class="caption">Bag design mockup. Anything printed on it, like tasting notes or weight, is a placeholder.</p>
+        )}
       </div>
 
       <div class="info">
-        <a class="back label muted" href="/coffee/">← Our Coffee</a>
-        <p class="status label" data-status={p.status}>{statusLabel[p.status]}</p>
+        <a class="back label muted" href="/coffee/">← Shop</a>
         <h1 class="h1">{p.name}</h1>
-        <p class="lede desc">{p.description}</p>
+        <p class="status-line"><span class="status label" data-status={p.status}>{statusLabel[p.status]}</span>{!buyable && <span class="muted">Price announced at launch</span>}</p>
+        <p class="desc">{p.description}</p>
 
-        {placeholder && (
-          <p class="notice">
-            <strong>In development</strong>
-            <span>
-              This is a bag design, not a finished product. Anything printed on it, like tasting notes or weight, is a
-              placeholder for now. It isn’t for sale yet.
-            </span>
-          </p>
-        )}
-
-        <dl class="facts">
-          {facts.map(([k, v]) => (
-            <div>
-              <dt class="label muted">{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
-
-        {buyable ? (
-          <form class="buy" data-product={p.id} novalidate>
+        <form class="buy" data-product={p.id} novalidate>
+          <fieldset class="all" disabled={!buyable}>
+            <legend class="sr-only">Options for {p.name}</legend>
             <fieldset class="opt">
-              <legend class="label">Size</legend>
+              <legend class="label">Bag size</legend>
               <div class="seg">
-                {sellSizes.map((s, i) => (
+                {p.sizes.map((s) => (
                   <label>
-                    <input type="radio" name="size" value={s.id} checked={i === 0} />
-                    <span>{s.label} · {money(s.price!, commerce.currency)}</span>
+                    <input type="radio" name="size" value={s.id} checked={s.id === firstSize} disabled={!isBuyable(p, s)} />
+                    <span>{s.label}{buyable && (isBuyable(p, s) ? ` · ${money(s.price!, commerce.currency)}` : ' · not available')}</span>
                   </label>
                 ))}
               </div>
             </fieldset>
-            <div class="opt field">
-              <label class="label" for="grind">Grind</label>
-              <select class="input" id="grind" name="grind">
-                {grinds.map((g) => <option value={g.id}>{g.label}</option>)}
-              </select>
-            </div>
-            {p.subscribable && (
-              <div class="opt field">
-                <label class="label" for="plan">Purchase</label>
-                <select class="input" id="plan" name="plan">
-                  <option value="once">One-time purchase</option>
-                  {subscription.frequencies.map((f) => <option value={f.id}>Subscription · {f.label}</option>)}
+            <div class="pair">
+              <div class="field">
+                <label for="grind">Whole bean or ground</label>
+                <select class="input" id="grind" name="grind">
+                  {grinds.map((g) => <option value={g.id}>{g.label}</option>)}
                 </select>
               </div>
-            )}
-            <button class="btn" type="submit">Add to cart</button>
-          </form>
-        ) : (
-          <div class="ask">
-            <p class="muted">Not for sale yet. Curious about it anyway?</p>
-            <a class="btn" href="/contact/">Ask us about it</a>
-          </div>
+              <div class="field">
+                <label for="qty">Quantity</label>
+                <input class="input" id="qty" name="qty" type="number" inputmode="numeric" min="1" max="20" step="1" value="1" required />
+              </div>
+            </div>
+            <button class="btn add" type="submit">{buyable ? 'Add to cart' : statusLabel[p.status]}</button>
+          </fieldset>
+          <p class="form-status" role="status" data-buy-status></p>
+        </form>
+        {!buyable && (
+          <p class="muted ask">Nothing is on sale yet. <a href={notifyHref}>Email us</a> and we’ll tell you when this one is ready.</p>
         )}
+
+        <h2 class="label facts-title">About this coffee</h2>
+        <dl class="facts">
+          {facts.map(([k, v]) => (
+            <div>
+              <dt class="muted">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+          <div>
+            <dt class="muted">Lab results</dt>
+            <dd>
+              {reports.length > 0
+                ? reports.map((r) => <a class="lab-link" href={`/lab-results/#${r.id}`}>Batch {r.batch}</a>)
+                : <>Not tested yet. <a href="/lab-results/">See what we plan to test</a></>}
+            </dd>
+          </div>
+        </dl>
       </div>
     </div>
   </section>
@@ -122,26 +128,30 @@ const facts = [
 {buyable && (
   <script>
     import { addLine, toast } from '../../scripts/cart';
-    import { getProduct } from '../../data/products';
+    import { getProduct } from '../../data/catalog';
     const form = document.querySelector<HTMLFormElement>('form[data-product]');
     form?.addEventListener('submit', (e) => {
       e.preventDefault();
+      const status = form.querySelector<HTMLElement>('[data-buy-status]')!;
       const product = getProduct(form.dataset.product!)!;
       const fd = new FormData(form);
-      const plan = String(fd.get('plan') || 'once');
-      addLine({
-        id: product.id,
-        size: String(fd.get('size')),
-        grind: String(fd.get('grind') || 'whole'),
-        qty: 1,
-        sub: plan === 'once' ? null : plan,
-      });
-      toast(`${product.name} added to your cart.`);
+      const qty = Number(fd.get('qty'));
+      if (!Number.isInteger(qty) || qty < 1 || qty > 20) {
+        status.textContent = 'Please choose a quantity from 1 to 20.';
+        form.querySelector<HTMLInputElement>('#qty')?.focus();
+        return;
+      }
+      const added = addLine({ id: product.id, size: String(fd.get('size')), grind: String(fd.get('grind')), qty, sub: null });
+      status.textContent = added ? '' : 'Sorry, that option isn’t available right now.';
+      if (added) toast(`${product.name} added to your cart.`);
     });
   </script>
 )}
 
 <style>
+  .pdp {
+    padding-block: clamp(1.5rem, 1rem + 2vw, 3rem) var(--section);
+  }
   .grid-12 {
     row-gap: 3rem;
     align-items: start;
@@ -152,23 +162,41 @@ const facts = [
     top: calc(var(--header-h) + 1.5rem);
   }
   .info {
-    grid-column: 8 / span 5;
+    grid-column: 7 / span 6;
+    padding-left: clamp(0rem, 3vw, 3rem);
     display: grid;
     gap: 1.2rem;
   }
   .back {
     text-decoration: none;
-    margin-bottom: 1rem;
+    justify-self: start;
+  }
+  .status-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 1rem;
   }
   .status {
-    color: var(--moss);
-  }
-  .status[data-status='placeholder'] {
     color: var(--cherry);
+  }
+  .status[data-status='available'] {
+    color: var(--moss);
   }
   .desc {
     color: var(--ink-soft);
     font-size: var(--step-1);
+    line-height: 1.5;
+  }
+  .extra {
+    width: 100%;
+    margin-top: 1rem;
+  }
+  .facts-title {
+    margin-top: 1.25rem;
+  }
+  .lab-link + .lab-link {
+    margin-left: 0.75rem;
   }
   .facts {
     border-top: 1px solid var(--line);
@@ -183,17 +211,39 @@ const facts = [
   .facts dt {
     padding-top: 0.2rem;
   }
-  .buy,
-  .ask {
-    display: grid;
-    gap: 1.25rem;
-    justify-items: start;
+  .buy {
     margin-top: 0.5rem;
+  }
+  .all {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 1.5rem;
+  }
+  .add {
+    width: 100%;
+  }
+  .add:disabled {
+    opacity: 1;
+    background: transparent;
+    color: var(--ink);
+    border-color: rgb(28 34 25 / 0.4);
+  }
+  .form-status:empty {
+    display: none;
+  }
+  .ask a,
+  .facts a {
+    color: var(--ink);
   }
   fieldset {
     border: 0;
     margin: 0;
     padding: 0;
+    min-width: 0;
   }
   legend {
     padding: 0;
@@ -224,6 +274,17 @@ const facts = [
     background: var(--ink);
     color: var(--paper);
   }
+  .seg input:disabled + span,
+  .all:disabled .seg input + span {
+    background: transparent;
+    color: var(--muted);
+    border-style: dashed;
+    cursor: not-allowed;
+  }
+  .all:disabled .input {
+    color: var(--muted);
+    cursor: not-allowed;
+  }
   .seg input:focus-visible + span {
     outline: 2px solid var(--cherry);
     outline-offset: 3px;
@@ -240,6 +301,9 @@ const facts = [
     .gallery,
     .info {
       grid-column: 1 / -1;
+    }
+    .info {
+      padding-left: 0;
     }
     .gallery {
       position: static;

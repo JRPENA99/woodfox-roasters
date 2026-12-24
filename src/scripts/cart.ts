@@ -2,7 +2,7 @@
  * Cart, stored in the visitor's browser (localStorage). No accounts or server.
  * Checkout hands these lines to the payment provider (see src/pages/checkout.astro).
  */
-import { getProduct, subscription } from '../data/products';
+import { getProduct, grinds, isBuyable, subscription } from '../data/catalog';
 
 export type Line = {
   id: string;
@@ -14,13 +14,26 @@ export type Line = {
 };
 
 const KEY = 'woodfox-cart-v1';
+const MAX_QTY = 20;
+
+/** Drops anything saved earlier that can't be bought any more, or has been tampered with. */
+const isValid = (l: Line) => {
+  const p = getProduct(l?.id);
+  const size = p?.sizes.find((s) => s.id === l.size);
+  return (
+    !!p && !!size && isBuyable(p, size) &&
+    grinds.some((g) => g.id === l.grind) &&
+    Number.isInteger(l.qty) && l.qty > 0 && l.qty <= MAX_QTY &&
+    (l.sub === null || (subscription.enabled && subscription.frequencies.some((f) => f.id === l.sub)))
+  );
+};
 
 export const keyOf = (l: Line) => [l.id, l.size, l.grind ?? '-', l.sub ?? 'once'].join('|');
 
 export function getCart(): Line[] {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || '[]');
-    return Array.isArray(raw) ? raw.filter((l: Line) => getProduct(l.id)) : [];
+    return Array.isArray(raw) ? raw.filter(isValid) : [];
   } catch {
     return [];
   }
@@ -36,16 +49,18 @@ function save(lines: Line[]) {
 }
 
 export function addLine(line: Line) {
+  if (!isValid(line)) return false;
   const lines = getCart();
   const existing = lines.find((l) => keyOf(l) === keyOf(line));
-  if (existing) existing.qty = Math.min(existing.qty + line.qty, 20);
+  if (existing) existing.qty = Math.min(existing.qty + line.qty, MAX_QTY);
   else lines.push(line);
   save(lines);
+  return true;
 }
 
 export function setQty(key: string, qty: number) {
   const lines = getCart()
-    .map((l) => (keyOf(l) === key ? { ...l, qty: Math.max(0, Math.min(qty, 20)) } : l))
+    .map((l) => (keyOf(l) === key ? { ...l, qty: Math.max(0, Math.min(qty, MAX_QTY)) } : l))
     .filter((l) => l.qty > 0);
   save(lines);
 }
@@ -57,7 +72,7 @@ export function clearCart() {
 /** Unit price in cents for a line, including the subscription discount. */
 export function unitPrice(l: Line) {
   const p = getProduct(l.id);
-  const size = p?.sizes.find((s) => s.id === l.size) ?? p?.sizes[0];
+  const size = p?.sizes.find((s) => s.id === l.size) ;
   if (!size) return 0;
   const base = size.price ?? 0;
   return l.sub ? Math.round(base * (1 - subscription.discount)) : base;
@@ -65,11 +80,12 @@ export function unitPrice(l: Line) {
 
 export const count = (lines = getCart()) => lines.reduce((n, l) => n + l.qty, 0);
 
-/* Header badge + quick-add buttons ---------------------------------------- */
+/* Header badge ----------------------------------------------------------- */
 function renderBadge() {
   const n = count();
   document.querySelectorAll<HTMLElement>('[data-cart-count]').forEach((el) => {
     el.textContent = String(n);
+    el.hidden = n === 0;
     el.closest('a')?.setAttribute('aria-label', `Cart, ${n} item${n === 1 ? '' : 's'}`);
   });
 }
@@ -94,19 +110,3 @@ export function toast(message: string) {
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => el!.classList.remove('is-visible'), 3500);
 }
-
-document.addEventListener('click', (e) => {
-  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-add]');
-  if (!btn) return;
-  const p = getProduct(btn.dataset.id || '');
-  if (!p) return;
-  addLine({ id: p.id, size: btn.dataset.size || p.sizes[0].id, grind: 'whole', qty: 1, sub: null });
-  btn.dataset.added = '';
-  const label = btn.textContent;
-  btn.textContent = 'Added ✓';
-  setTimeout(() => {
-    delete btn.dataset.added;
-    btn.textContent = label;
-  }, 1600);
-  toast(`${p.name} added to your cart.`);
-});

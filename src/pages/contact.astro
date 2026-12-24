@@ -11,7 +11,7 @@ import { site } from '../config/site';
         <p class="label muted">Contact</p>
         <h1 class="h1 title">Say <em>hello.</em></h1>
         <p class="body-lg">
-          Call, email or use the form. Every message is read by a person, usually the same one roasting the coffee.
+          Call, email or use the form. Every message is read by a person.
         </p>
 
         <div class="channels">
@@ -22,13 +22,19 @@ import { site } from '../config/site';
           </div>
           <div class="channel">
             <h2 class="label">Orders, shipping &amp; wholesale</h2>
-            <p class="muted">Wholesale, orders and anything to do with shipping.</p>
+            <p class="muted">Running a café, shop or office? Start with our <a href="/wholesale/">wholesale page</a>.</p>
             <a class="ch-link" href={site.ordersHref}>{site.ordersEmail}</a>
           </div>
           <div class="channel">
             <h2 class="label">Phone</h2>
             <a class="ch-link" href={site.phoneHref}>{site.phone}</a>
           </div>
+          {site.social.map((s) => (
+            <div class="channel">
+              <h2 class="label">{s.label}</h2>
+              <a class="ch-link" href={s.href} rel="noopener" target="_blank">{s.handle}<span class="sr-only"> (opens in a new tab)</span></a>
+            </div>
+          ))}
         </div>
 
         <dl class="details">
@@ -40,12 +46,6 @@ import { site } from '../config/site';
             <dt class="label muted">Location</dt>
             <dd>{site.location}</dd>
           </div>
-          {site.social.length > 0 && (
-            <div>
-              <dt class="label muted">Follow</dt>
-              <dd>{site.social.map((s, i) => <>{i > 0 && ' · '}<a href={s.href} rel="noopener">{s.label}</a></>)}</dd>
-            </div>
-          )}
         </dl>
       </div>
 

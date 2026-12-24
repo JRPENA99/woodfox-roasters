@@ -562,3 +562,48 @@ select.input {
   font-size: 0.6875rem;
   white-space: nowrap;
 }
+
+/* Expandable details ------------------------------------------------------ */
+.more {
+  border-block: 1px solid var(--line);
+}
+.more + .more {
+  border-top: 0;
+}
+.surface-coffee .more {
+  border-color: var(--line-light);
+}
+.more summary {
+  position: relative;
+  padding: 1rem 2.5rem 1rem 0;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 500;
+}
+.more summary .muted {
+  font-weight: 400;
+}
+.more summary::-webkit-details-marker {
+  display: none;
+}
+.more summary::after {
+  content: '+';
+  position: absolute;
+  right: 0.5rem;
+  top: 0.65rem;
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.more[open] summary::after {
+  content: '−';
+}
+.more > :not(summary) {
+  max-width: 44rem;
+  margin-bottom: 1.25rem;
+  color: var(--ink-soft);
+}
+.surface-coffee .more > :not(summary) {
+  color: rgb(245 244 239 / 0.82);
+}

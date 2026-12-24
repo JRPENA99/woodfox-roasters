@@ -1,0 +1,185 @@
+---
+/** One laboratory report. Shows only what's in src/data/labResults.ts. */
+import { getProduct } from '../data/catalog';
+import type { LabReport } from '../data/labResults';
+
+interface Props {
+  report: LabReport;
+}
+const { report: r } = Astro.props;
+const product = getProduct(r.productId);
+const date = new Date(`${r.testedOn}T12:00:00Z`).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const brewed = r.sample.type === 'brewed-coffee';
+
+// Bars are only drawn between measurements that share a unit. Anything else would compare apples and oranges.
+const units = [...new Set(r.composition.map((m) => m.unit))].map((unit) => {
+  const rows = r.composition.filter((m) => m.unit === unit);
+  return { unit, rows, max: Math.max(...rows.map((m) => m.value ?? 0)), bars: rows.length > 1 };
+});
+const outcomes = { 'not-detected': ['✓', 'Not detected'], 'within-limit': ['✓', 'Within limit'], 'over-limit': ['!', 'Over limit'] } as const;
+---
+
+<article class="report" id={r.id} aria-labelledby={`${r.id}-title`}>
+  <header>
+    <h3 class="h2" id={`${r.id}-title`}>{product ? <a href={`/coffee/${product.id}/`}>{product.name}</a> : r.productId}</h3>
+    <p class="sample">Measured in <strong>{brewed ? 'brewed coffee' : 'roasted beans'}</strong></p>
+    <dl class="meta">
+      <div><dt>Batch</dt><dd>{r.batch}</dd></div>
+      <div><dt>Laboratory</dt><dd>{r.laboratory}</dd></div>
+      <div><dt>Tested</dt><dd>{date}</dd></div>
+      {r.sample.type === 'brewed-coffee' && <div><dt>Brew</dt><dd>{r.sample.recipe}</dd></div>}
+    </dl>
+  </header>
+
+  {units.length > 0 && (
+    <section aria-label="What’s in the coffee">
+      <h4 class="h3">What’s in the coffee</h4>
+      {units.map((u) => (
+        <ul class="measures" role="list">
+          {u.rows.map((m) => (
+            <li>
+              <span class="m-name">{m.name}</span>
+              <span class="m-value">{m.value === null ? 'Not detected' : <>{m.value.toLocaleString('en-US')} <small>{u.unit}</small></>}</span>
+              {u.bars && <span class="track" aria-hidden="true"><span style={`width:${u.max ? ((m.value ?? 0) / u.max) * 100 : 0}%`}></span></span>}
+            </li>
+          ))}
+        </ul>
+      ))}
+    </section>
+  )}
+
+  {r.safety.length > 0 && (
+    <section aria-label="Safety screening">
+      <h4 class="h3">Safety screening</h4>
+      <div class="scroll" tabindex="0" role="region" aria-label="Safety screening table">
+        <table>
+          <thead><tr><th scope="col">Test</th><th scope="col">Result</th><th scope="col">Limit</th><th scope="col">Outcome</th></tr></thead>
+          <tbody>
+            {r.safety.map((s) => (
+              <tr>
+                <th scope="row">{s.name}<span class="muted">{s.group}</span></th>
+                <td>{s.result}</td>
+                <td>{s.limit ?? 'Not stated'}</td>
+                <td><span class="outcome" data-outcome={s.outcome}><span aria-hidden="true">{outcomes[s.outcome][0]}</span> {outcomes[s.outcome][1]}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+
+  <details class="more">
+    <summary>Methods and technical details</summary>
+    <ul>
+      {r.composition.map((m) => <li>{m.name}: {m.method}{m.limitOfQuantification && `, limit of quantification ${m.limitOfQuantification}`}</li>)}
+      {r.safety.map((s) => <li>{s.name}: {s.method}</li>)}
+    </ul>
+    <p>These numbers describe one sample from this batch. {brewed ? 'A different recipe would give different numbers.' : 'They describe the beans, not a finished cup: how much ends up in your mug depends on how you brew.'}</p>
+  </details>
+  <a class="btn" href={r.pdf} download>Download the original report (PDF)</a>
+</article>
+
+<style>
+  .report {
+    display: grid;
+    gap: 2.25rem;
+    justify-items: start;
+    padding: clamp(1.25rem, 0.75rem + 2.5vw, 3rem);
+    background: var(--paper-light);
+    border: 1px solid var(--line);
+  }
+  header,
+  section,
+  .more {
+    width: 100%;
+    min-width: 0;
+  }
+  header a {
+    text-decoration: none;
+  }
+  .sample {
+    margin-top: 0.5rem;
+    color: var(--ink-soft);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    margin-top: 1.5rem;
+  }
+  dt {
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  h4 {
+    margin-bottom: 1rem;
+  }
+  .measures {
+    border-top: 1px solid var(--line);
+  }
+  .measures li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem 1rem;
+    align-items: baseline;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .m-value {
+    font-family: var(--serif);
+    font-size: var(--step-2);
+  }
+  .m-value small {
+    font-size: 0.55em;
+    color: var(--muted);
+  }
+  .track {
+    grid-column: 1 / -1;
+    height: 10px;
+    background: var(--paper-deep);
+  }
+  .track span {
+    display: block;
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+    background: var(--rust);
+  }
+  .scroll {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    min-width: 34rem;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.9375rem;
+  }
+  th,
+  td {
+    padding: 0.8rem 1rem 0.8rem 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    font-weight: 400;
+  }
+  thead th {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  tbody th span {
+    display: block;
+    font-size: var(--step--1);
+  }
+  .outcome {
+    white-space: nowrap;
+    font-weight: 560;
+    color: var(--moss);
+  }
+  .outcome[data-outcome='over-limit'] {
+    color: #a3271b;
+  }
+  .more ul {
+    padding-left: 1.2rem;
+    margin-bottom: 1rem;
+  }
+</style>

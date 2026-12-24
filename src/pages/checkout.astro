@@ -1,66 +1,50 @@
 ---
 import Base from '../layouts/Base.astro';
 import { commerce, site } from '../config/site';
-const checkout = commerce;
 ---
 
-<Base title="Cart & checkout" description="Review your Woodfox Coffee order and check out securely." noindex>
+<Base title="Your cart" description="Review your Woodfox Coffee order and check out securely." noindex>
   {!commerce.enabled ? (
   <section class="section closed">
     <div class="wrap">
-      <p class="label muted">Checkout</p>
-      <h1 class="h1 title">Online ordering isn’t open yet.</h1>
-      <p class="lede">We’re preparing secure online ordering. No orders or payments are being taken through this website.</p>
+      <h1 class="h1">Your cart is empty, for now.</h1>
+      <p class="body-lg">Our first coffees aren’t on sale yet, so there’s nothing to check out and no payments are being taken. When they’re ready, you’ll pay on a secure page run by Stripe.</p>
       <div class="closed-actions">
-        <a class="btn" href="/coffee/">See our coffee</a>
-        <a class="link" href={site.ordersHref}>Email {site.ordersEmail} <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn" href="/coffee/">See the coffee</a>
+        <a class="link" href={`${site.emailHref}?subject=${encodeURIComponent('Tell me when Woodfox launches')}`}>Tell me when it’s ready <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
   ) : (
   <section class="section-sm co">
     <div class="wrap">
-      <p class="label muted">Checkout</p>
       <h1 class="h1 title">Your cart</h1>
 
       <div class="empty" data-empty hidden>
         <p class="lede">Your cart is empty.</p>
-        <a class="btn" href="/shop/">Browse the shop</a>
+        <a class="btn" href="/coffee/">Shop coffee</a>
       </div>
 
       <div class="layout" data-filled hidden>
         <div class="lines-col">
           <ul class="lines" role="list" data-lines></ul>
-          <div class="sub-nudge" data-nudge hidden>
-            <p><strong>Save <span data-nudge-pct></span>% with a subscription.</strong> Switch any eligible coffee to a regular delivery below.</p>
-          </div>
-          <a class="link" href="/shop/">← Keep shopping</a>
+          <a class="link" href="/coffee/">← Keep shopping</a>
         </div>
 
         <aside class="summary" aria-labelledby="summary-title">
           <h2 class="label" id="summary-title">Order summary</h2>
           <dl class="totals">
             <div><dt>Subtotal</dt><dd data-subtotal></dd></div>
-            <div data-savings-row hidden><dt>Subscription savings</dt><dd class="save" data-savings></dd></div>
-            <div><dt>Shipping</dt><dd class="muted">Calculated at payment</dd></div>
-            <div class="total"><dt>Total</dt><dd data-total></dd></div>
+            <div><dt>Shipping and tax</dt><dd class="muted">Added at checkout</dd></div>
           </dl>
 
-          <button class="btn pay" type="button" data-pay data-provider={checkout.provider} data-endpoint={checkout.endpoint} data-currency={checkout.currency}>
+          <button class="btn pay" type="button" data-pay data-url={commerce.checkoutUrl}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="1"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-            Continue to secure payment
+            Check out securely
           </button>
           <p class="pay-status" role="status" aria-live="polite" data-pay-status></p>
 
-          <ul class="trust muted" role="list">
-            <li>Payment is handled by our payment provider’s secure, hosted checkout. We never see or store your card details.</li>
-            <li>Subscriptions can be skipped, paused or cancelled.</li>
-          </ul>
-
-          <p class="notice">
-            <strong>Preview</strong>
-            <span>Checkout isn’t live yet. Products and prices are placeholders, and no payment will be taken.</span>
-          </p>
+          <p class="trust muted">You’ll pay on Stripe’s secure page. We never see or store your card details.</p>
         </aside>
       </div>
     </div>
@@ -69,8 +53,8 @@ const checkout = commerce;
 </Base>
 
 <script>
-  import { getCart, setQty, addLine, keyOf, unitPrice, type Line } from '../scripts/cart';
-  import { getProduct, money, grinds, subscription } from '../data/products';
+  import { getCart, setQty, keyOf, unitPrice, type Line } from '../scripts/cart';
+  import { getProduct, money, grinds } from '../data/catalog';
   // Only runs when online ordering is enabled and the cart UI is on the page.
   if (document.querySelector('[data-lines]')) {
 
@@ -78,49 +62,36 @@ const checkout = commerce;
   const linesEl = $('[data-lines]');
   const pay = $<HTMLButtonElement>('[data-pay]');
   const payStatus = $('[data-pay-status]');
-  const pct = Math.round(subscription.discount * 100);
-  $('[data-nudge-pct]').textContent = String(pct);
-
-  const freqLabel = (id: string | null) => subscription.frequencies.find((f) => f.id === id)?.label ?? '';
   const grindLabel = (id: string | null) => grinds.find((g) => g.id === id)?.label ?? '';
-
-  const swatch = (bg: string, ink: string, name: string) =>
-    `<div class="sw" style="background:${bg};color:${ink}" aria-hidden="true"><span>W</span><small>${name}</small></div>`;
 
   function lineHTML(l: Line) {
     const p = getProduct(l.id)!;
-    const size = p.sizes.find((s) => s.id === l.size) ?? p.sizes[0];
+    const size = p.sizes.find((s) => s.id === l.size)!;
     const key = keyOf(l);
-    const meta = [size.label, grindLabel(l.grind)].filter(Boolean).join(' · ');
-    const subControl = p.subscribable
-      ? `<label class="sub-toggle"><span class="label">Delivery</span>
-           <select class="input" data-plan="${key}">
-             <option value="once"${!l.sub ? ' selected' : ''}>One-time purchase</option>
-             ${subscription.frequencies.map((f) => `<option value="${f.id}"${l.sub === f.id ? ' selected' : ''}>Subscribe · ${f.label} (−${pct}%)</option>`).join('')}
-           </select></label>`
-      : '';
+    const thumb = p.image ? `<img src="${p.image.base}-560.webp" alt="" width="${p.image.width}" height="${p.image.height}">` : '';
     return `<li class="line">
-      <a href="/shop/${p.id}/" class="thumb">${swatch(p.colors[0], p.colors[1], p.name)}</a>
+      <a href="/coffee/${p.id}/" class="thumb" style="background:${p.backdrop}" tabindex="-1" aria-hidden="true">${thumb}</a>
       <div class="line-info">
         <div class="line-top">
           <div>
-            <a class="line-name" href="/shop/${p.id}/">${p.name}</a>
-            <p class="muted small">${meta}${l.sub ? ` · <span class="subtag">Subscription, ${freqLabel(l.sub).toLowerCase()}</span>` : ''}</p>
+            <a class="line-name" href="/coffee/${p.id}/">${p.name}</a>
+            <p class="muted small">${size.label} · ${grindLabel(l.grind)} · ${money(unitPrice(l))} each</p>
           </div>
-          <p class="line-price">${money(unitPrice(l) * l.qty)}${l.sub ? `<br><s class="muted small">${money((size.price ?? 0) * l.qty)}</s>` : ''}</p>
+          <p class="line-price">${money(unitPrice(l) * l.qty)}</p>
         </div>
         <div class="line-controls">
-          <div class="qty" role="group" aria-label="Quantity for ${p.name}">
-            <button type="button" data-q="${key}" data-d="-1" aria-label="Decrease">−</button>
+          <div class="qty" role="group" aria-label="Quantity for ${p.name}, ${size.label}">
+            <button type="button" data-q="${key}" data-d="-1" aria-label="One fewer">−</button>
             <span aria-live="polite">${l.qty}</span>
-            <button type="button" data-q="${key}" data-d="1" aria-label="Increase">+</button>
+            <button type="button" data-q="${key}" data-d="1" aria-label="One more"${l.qty >= 20 ? ' disabled' : ''}>+</button>
           </div>
-          ${subControl}
-          <button type="button" class="remove" data-remove="${key}">Remove</button>
+          <button type="button" class="remove" data-remove="${key}" aria-label="Remove ${p.name}, ${size.label}">Remove</button>
         </div>
       </div>
     </li>`;
   }
+
+  const subtotal = () => getCart().reduce((t, l) => t + unitPrice(l) * l.qty, 0);
 
   function render() {
     const lines = getCart();
@@ -129,18 +100,7 @@ const checkout = commerce;
     if (!lines.length) return;
     linesEl.innerHTML = lines.map(lineHTML).join('');
 
-    const full = lines.reduce((t, l) => {
-      const p = getProduct(l.id)!;
-      const size = p.sizes.find((s) => s.id === l.size) ?? p.sizes[0];
-      return t + (size.price ?? 0) * l.qty;
-    }, 0);
-    const total = lines.reduce((t, l) => t + unitPrice(l) * l.qty, 0);
-    const savings = full - total;
-    $('[data-subtotal]').textContent = money(full);
-    $('[data-savings-row]').hidden = savings <= 0;
-    $('[data-savings]').textContent = `−${money(savings)}`;
-    $('[data-total]').textContent = money(total);
-    $('[data-nudge]').hidden = lines.some((l) => l.sub) || !lines.some((l) => getProduct(l.id)?.subscribable);
+    $('[data-subtotal]').textContent = money(subtotal());
   }
 
   linesEl.addEventListener('click', (e) => {
@@ -148,20 +108,13 @@ const checkout = commerce;
     const q = t.closest<HTMLElement>('[data-q]');
     const r = t.closest<HTMLElement>('[data-remove]');
     if (q) {
-      const line = getCart().find((l) => keyOf(l) === q.dataset.q);
-      if (line) setQty(q.dataset.q!, line.qty + Number(q.dataset.d));
+      const { q: key, d } = q.dataset;
+      const line = getCart().find((l) => keyOf(l) === key);
+      if (line) setQty(key!, line.qty + Number(d));
+      // The list is redrawn, so put keyboard focus back on the same button.
+      [...linesEl.querySelectorAll<HTMLElement>('[data-q]')].find((b) => b.dataset.q === key && b.dataset.d === d)?.focus();
     }
     if (r) setQty(r.dataset.remove!, 0);
-  });
-
-  linesEl.addEventListener('change', (e) => {
-    const sel = (e.target as HTMLElement).closest<HTMLSelectElement>('[data-plan]');
-    if (!sel) return;
-    const lines = getCart();
-    const line = lines.find((l) => keyOf(l) === sel.dataset.plan);
-    if (!line) return;
-    setQty(keyOf(line), 0);
-    addLine({ ...line, sub: sel.value === 'once' ? null : sel.value });
   });
 
   document.addEventListener('cart:change', render);
@@ -170,38 +123,30 @@ const checkout = commerce;
   pay.addEventListener('click', async () => {
     const lines = getCart();
     if (!lines.length) return;
-    if (pay.dataset.provider !== 'endpoint' || !pay.dataset.endpoint) {
-      payStatus.textContent =
-        'Checkout isn’t connected yet, so no payment was taken. When it’s live, this button opens our secure payment page.';
-      return;
-    }
     pay.disabled = true;
     payStatus.textContent = 'Opening secure checkout…';
+    let message = 'We couldn’t reach checkout. Nothing was charged. Please try again.';
     try {
-      const items = lines.map((l) => {
-        const p = getProduct(l.id)!;
-        const size = p.sizes.find((s) => s.id === l.size) ?? p.sizes[0];
-        return {
-          id: l.id,
-          size: l.size,
-          grind: l.grind,
-          quantity: l.qty,
-          subscription: l.sub,
-          price: l.sub ? size.providerSubscriptionPrice : size.providerPrice,
-        };
-      });
-      const res = await fetch(pay.dataset.endpoint, {
+      const res = await fetch(`${pay.dataset.url}/checkout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items, currency: pay.dataset.currency }),
+        // Prices are looked up again on the server; the subtotal only lets it notice a change.
+        body: JSON.stringify({
+          items: lines.map((l) => ({ id: l.id, size: l.size, grind: l.grind, quantity: l.qty })),
+          expectedSubtotal: subtotal(),
+        }),
       });
       const data = await res.json();
-      if (!res.ok || !data.url) throw new Error();
-      location.href = data.url;
+      if (res.ok && String(data.url).startsWith('https://checkout.stripe.com/')) {
+        location.href = data.url;
+        return;
+      }
+      if (data.error) message = data.error;
     } catch {
-      payStatus.textContent = 'Something went wrong opening checkout. Please try again.';
-      pay.disabled = false;
+      /* keep the default message */
     }
+    payStatus.textContent = message;
+    pay.disabled = false;
   });
   }
 </script>
@@ -221,8 +166,11 @@ const checkout = commerce;
     gap: 1rem 1.75rem;
   }
 
+  .closed .body-lg {
+    max-width: 40rem;
+  }
   .title {
-    margin: 0.75rem 0 2.5rem;
+    margin: 0 0 2.5rem;
   }
   .empty {
     display: grid;
@@ -256,24 +204,15 @@ const checkout = commerce;
     padding-block: 1.5rem;
     border-bottom: 1px solid var(--line);
   }
-  .lines :global(.sw) {
+  .lines :global(.thumb) {
     aspect-ratio: 4 / 5;
     display: grid;
-    place-content: center;
-    text-align: center;
-    gap: 0.2rem;
-    border: 1px solid var(--line);
+    place-items: center;
   }
-  .lines :global(.sw span) {
-    font-family: var(--serif);
-    font-weight: 600;
-    font-size: 1.5rem;
-  }
-  .lines :global(.sw small) {
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 0.6875rem;
-    padding-inline: 0.3rem;
+  .lines :global(.thumb img) {
+    width: 80%;
+    height: 88%;
+    object-fit: contain;
   }
   .lines :global(.line-info) {
     min-width: 0;
@@ -297,9 +236,6 @@ const checkout = commerce;
   .lines :global(.small) {
     font-size: 0.875rem;
   }
-  .lines :global(.subtag) {
-    color: var(--moss);
-  }
   .lines :global(.line-price) {
     text-align: right;
     white-space: nowrap;
@@ -316,8 +252,8 @@ const checkout = commerce;
     border: 1px solid rgb(28 34 25 / 0.3);
   }
   .lines :global(.qty button) {
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
     border: 0;
     background: none;
     cursor: pointer;
@@ -326,25 +262,6 @@ const checkout = commerce;
   .lines :global(.qty span) {
     min-width: 1.75rem;
     text-align: center;
-  }
-  .lines :global(.sub-toggle) {
-    display: flex;
-    flex-wrap: wrap;
-    min-width: 0;
-    max-width: 100%;
-    align-items: center;
-    gap: 0.6rem;
-  }
-  .lines :global(.sub-toggle .label) {
-    font-size: 0.625rem;
-    color: var(--muted);
-  }
-  .lines :global(.sub-toggle .input) {
-    min-height: 38px;
-    padding-block: 0.4rem;
-    font-size: 0.875rem;
-    width: auto;
-    max-width: 100%;
   }
   .lines :global(.remove) {
     margin-left: auto;
@@ -356,17 +273,6 @@ const checkout = commerce;
     color: var(--muted);
     cursor: pointer;
   }
-  .sub-nudge {
-    width: 100%;
-    padding: 1rem 1.2rem;
-    background: var(--moss-pale);
-    color: var(--ink);
-    font-size: 0.9375rem;
-  }
-  .sub-nudge[hidden] {
-    display: none;
-  }
-
   .summary {
     position: sticky;
     top: calc(var(--header-h) + 1.5rem);
@@ -383,16 +289,6 @@ const checkout = commerce;
     padding-block: 0.6rem;
     font-size: 0.9375rem;
   }
-  .totals .save {
-    color: var(--moss);
-  }
-  .totals .total {
-    margin-top: 0.4rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
-    font-family: var(--serif);
-    font-size: var(--step-1);
-  }
   .pay {
     width: 100%;
   }
@@ -404,11 +300,7 @@ const checkout = commerce;
     display: none;
   }
   .trust {
-    display: grid;
-    gap: 0.5rem;
     font-size: 0.8125rem;
-    padding-left: 1rem;
-    list-style: disc;
   }
   @media (max-width: 900px) {
     .layout {
@@ -422,10 +314,6 @@ const checkout = commerce;
     .lines :global(.line) {
       grid-template-columns: 64px minmax(0, 1fr);
       gap: 1rem;
-    }
-    .lines :global(.sub-toggle),
-    .lines :global(.sub-toggle .input) {
-      width: 100%;
     }
   }
 </style>

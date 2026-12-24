@@ -1,44 +1,75 @@
-# Online ordering (not enabled)
+# Online store and Stripe checkout
 
-Online ordering is **off**. The site shows coffees without prices, carts or checkout, and says
-plainly that ordering isn't open yet. Nothing on the site accepts orders or payments.
+**Today: pre-launch.** Coffees show as "Coming soon", nothing can be added to a cart, and no payment
+can be started. The cart and Stripe checkout are built and tested, but not connected or switched on.
 
-Everything needed is already built, behind one switch in `src/config/site.ts`:
+## How it works
 
-```ts
-export const commerce = { enabled: false, provider: 'none', endpoint: '', currency: 'USD' };
+1. The customer picks coffees on the Woodfox site. The cart is kept in their own browser.
+2. "Check out securely" sends the cart to a small **checkout function** (`workers/checkout`).
+3. The function looks up the prices itself, then asks Stripe for a payment page.
+4. The customer pays on Stripe's page and returns to `/order-confirmed/`.
+5. Stripe sends the function a signed message (a "webhook"). It marks the payment in Stripe as
+   `woodfox_order: paid - ready to roast`. Orders are managed in the Stripe dashboard.
+
+The website is hosted on GitHub Pages, which can't keep secrets. That is the only reason the
+separate function exists. It is written for Cloudflare Workers.
+
+## Where things are
+
+| What | File |
+| --- | --- |
+| Coffees, sizes and prices | `src/data/products.ts` |
+| Made-up test prices (local only) | `src/data/testPrices.ts` |
+| Shipping choices and rates | `workers/checkout/shipping.ts` |
+| Ordering switch | `launch` in `src/config/site.ts` |
+| Checkout function | `workers/checkout/index.ts` |
+| Automated tests | `tests/checkout.test.ts` |
+
+## Safety locks
+
+- Test prices only exist while running `npm run dev:shop`. A built site can't use them.
+- The function refuses live Stripe keys unless `ALLOW_LIVE_PAYMENTS` is `"true"`.
+- With a live key it uses real prices only, and refuses orders until real shipping rates are set.
+- Prices sent by a browser are never used.
+
+## Try it on your computer
+
+Two terminals:
+
+```bash
+npm run dev:shop        # the site with test prices, http://localhost:4322
+npm run dev:checkout    # the checkout function, http://localhost:8787
 ```
 
-## Pieces in place
+Without a Stripe key, checkout says payments aren't connected. To see Stripe's test page, copy
+`.env.checkout.example` to `.env.checkout`, paste in a **test** secret key (starts `sk_test_`), and
+restart the second command. Pay with Stripe's test card `4242 4242 4242 4242`, any future date, any CVC.
 
-| Piece | File |
-| --- | --- |
-| Coffee catalogue (data-driven) | `src/data/products.ts` |
-| Collection page | `src/pages/coffee/index.astro` |
-| Coffee detail pages (size, grind, one-time or subscription) | `src/pages/coffee/[id].astro` |
-| Cart (stored in the visitor's browser) | `src/scripts/cart.ts` |
-| Cart & checkout page | `src/pages/checkout.astro` |
-| Example Stripe Checkout function | `docs/stripe-checkout-worker.js` |
+## Adding a real coffee
 
-## Adding real coffees
+In `src/data/products.ts` fill in origin, region, species, variety, process, roast, notes and
+description. Set `status: 'available'`, and on each size you sell set `price` in cents (`2000` is $20)
+and `available: true`. To mark something sold out, set `status: 'sold-out'`.
 
-In `src/data/products.ts`, replace the three placeholders. For each coffee set `status`, origin,
-region, species, process, roast, notes, description and an `image` (put photos in
-`public/media/images/coffees/`). For sizes that are actually sold, set `price` (cents) and
-`available: true`. Placeholders are excluded from the sitemap and hidden from search engines.
+**Whenever a price or availability changes, publish the site and redeploy the function.** If only one
+is updated, checkout stops with "A price has changed" rather than charging the wrong amount.
 
-## Turning ordering on (needs owner approval)
+## Going live (needs the owner's approval)
 
-1. **Choose a provider.** The business plan mentions Square or Shopify Payments; Stripe also works.
-   GitHub Pages can't hold secret keys, so a small serverless function creates the checkout session.
-   `docs/stripe-checkout-worker.js` is a ready Cloudflare Worker for Stripe. Square and Shopify
-   follow the same pattern (the function returns the hosted checkout URL).
-2. Create products and prices in the provider; copy their price IDs into `providerPrice` /
-   `providerSubscriptionPrice` on each size.
-3. Deploy the function with the secret key stored as a provider secret (never in this repository).
-4. Set `commerce` to `{ enabled: true, provider: 'endpoint', endpoint: '<function URL>' }`.
-5. Finalise the Shipping, Returns, Terms and Privacy pages (remove the highlighted placeholders).
-6. Test end-to-end in the provider's **test mode** before going live.
+1. Create the Stripe account in the business name and finish its verification.
+2. Set real shipping rates in `workers/checkout/shipping.ts`.
+3. Decide on sales tax with an accountant. For automatic tax, set up Stripe Tax, then set
+   `AUTOMATIC_TAX = "true"` in `workers/checkout/wrangler.toml`.
+4. Create a Cloudflare account. From `workers/checkout`, run `npx wrangler deploy`, then
+   `npx wrangler secret put STRIPE_SECRET_KEY`.
+5. In Stripe, add a webhook to `<function address>/webhook` for `checkout.session.completed` and
+   `checkout.session.async_payment_succeeded`. Save its secret with
+   `npx wrangler secret put STRIPE_WEBHOOK_SECRET`.
+6. Do all of the above in Stripe **test mode** first and place test orders.
+7. Turn on receipt emails in Stripe and set orders@woodfoxcoffee.com as the support address.
+8. Finish the Shipping, Returns, Terms and Privacy pages.
+9. Only then: swap in live keys, set `ALLOW_LIVE_PAYMENTS = "true"`, set `launch.open` to `true` with
+   the function address in `src/config/site.ts`, and publish.
 
-Subscriptions: `subscription` in `products.ts` holds frequencies and the discount (currently 0%;
-any discount needs owner approval).
+Subscriptions are planned but off. The checkout function refuses them.

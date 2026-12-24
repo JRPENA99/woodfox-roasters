@@ -1,6 +1,6 @@
 ---
 import Wordmark from './Wordmark.astro';
-import { site, nav, legal } from '../config/site';
+import { site, nav, secondaryNav, legal } from '../config/site';
 
 const year = new Date().getFullYear();
 ---
@@ -11,7 +11,7 @@ const year = new Date().getFullYear();
       <p class="statement">
         Good coffee takes <em>a little longer.</em>
       </p>
-      <a href="/coffee/" class="link">See the coffee <span class="arrow" aria-hidden="true">→</span></a>
+      <a href="/coffee/" class="link">Shop coffee <span class="arrow" aria-hidden="true">→</span></a>
     </div>
 
     <hr class="rule" />
@@ -29,7 +29,7 @@ const year = new Date().getFullYear();
         <p class="label muted">Explore</p>
         <ul role="list">
           <li><a href="/">Home</a></li>
-          {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          {[...nav, ...secondaryNav].map((item) => <li><a href={item.href}>{item.label}</a></li>)}
         </ul>
       </nav>
 
@@ -49,15 +49,14 @@ const year = new Date().getFullYear();
             <dd><a href={site.ordersHref}>{site.ordersEmail}</a></dd>
           </div>
           <div>
+            <dt>Follow</dt>
+            {site.social.map((s) => <dd><a href={s.href} rel="noopener me" target="_blank">{s.label} {s.handle}<span class="sr-only"> (opens in a new tab)</span></a></dd>)}
+          </div>
+          <div>
             <dt>Location</dt>
             <dd>{site.location}</dd>
           </div>
         </dl>
-        {site.social.length > 0 && (
-          <ul role="list" class="social">
-            {site.social.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a></li>)}
-          </ul>
-        )}
       </div>
 
       <nav class="col" aria-label="Policies">

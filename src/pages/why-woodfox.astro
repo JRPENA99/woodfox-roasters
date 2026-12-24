@@ -1,0 +1,493 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Cite from '../components/Cite.astro';
+import HarvestCalendar from '../components/HarvestCalendar.astro';
+import { sources } from '../data/science';
+
+// Published ranges, percent of dry weight in green (unroasted) coffee. Source: sources.species.
+const ranges = [
+  { name: 'Robusta', low: 7, high: 14.4 },
+  { name: 'Arabica', low: 4, high: 8.4 },
+];
+const scaleMax = 16;
+
+// Direction of change only. `level` is a drawing height from 0 to 4, not a measurement.
+const roasts = [
+  { id: 'green', name: 'Unroasted', bean: '#8d9a6d', cga: 4, mel: 0, text: 'Hard, grassy and not much fun to drink. Chlorogenic acids are at their highest.' },
+  { id: 'light', name: 'Light', bean: '#a9713f', cga: 3, mel: 2, text: 'Bright and distinctive. Some chlorogenic acids are gone, and roasted flavors are building.' },
+  { id: 'medium', name: 'Medium', bean: '#74451f', cga: 2, mel: 3, text: 'Rounder and sweeter, with more body. Chlorogenic acids keep falling.' },
+  { id: 'dark', name: 'Dark', bean: '#33211a', cga: 1, mel: 4, text: 'Smoky and bold. The roast is most of what you taste, and most chlorogenic acids are gone.' },
+];
+---
+
+<Base
+  title="Why Woodfox"
+  description="The three choices behind Woodfox Coffee: the species we select, where it grows and how we roast it, with the science explained plainly and sources to check."
+>
+  <section class="hero on-dark" aria-labelledby="why-title">
+    <Photo image="cherriesBranch" eager decorative sizes="100vw" />
+    <div class="shade" aria-hidden="true"></div>
+    <div class="wrap hero-text">
+      <h1 class="display" id="why-title">Three choices shape <em>every cup.</em></h1>
+      <p class="lede">The species, the origin and the roast. We call them our three pillars of functional antioxidant retention.</p>
+      <nav class="jump" aria-label="The three pillars">
+        <a href="#species">Species</a><a href="#origin">Origin</a><a href="#roast">Roast</a>
+      </nav>
+    </div>
+  </section>
+
+  <section class="section-sm" aria-labelledby="primer-title">
+    <div class="wrap grid-12">
+      <h2 class="h2 primer-title" id="primer-title">That’s a mouthful. Here’s what it means.</h2>
+      <div class="prose primer">
+        <p>
+          Plants make compounds called <strong>polyphenols</strong>. Coffee is rich in one family of them,
+          the <strong>chlorogenic acids</strong>. They add to coffee’s acidity and bitterness, and they act as antioxidants in
+          laboratory tests.
+        </p>
+        <p>Roasting breaks many of them down. Our idea is to start with good coffee and roast it with care, so more of what was there stays there.</p>
+        <p class="honest"><strong>It’s a goal, not a result.</strong> We haven’t had our coffee tested yet. When we do, the numbers go on the <a href="/lab-results/">Lab Results</a> page.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. Species -->
+  <section class="section surface-light" id="species" aria-labelledby="species-title">
+    <div class="wrap grid-12 split">
+      <div class="text">
+        <p class="pillar">Pillar one: species</p>
+        <h2 class="h1" id="species-title">Robusta deserves a second look.</h2>
+        <p class="body-lg">
+          Most specialty coffee is Arabica: sweet, bright, complex. Robusta got a bad name from the cheap stuff. Grown and
+          processed with care, it brings body and depth, and it tends to contain more chlorogenic acids.
+        </p>
+        <p class="body-lg">We’re interested in both. The bag will always say which one is inside.</p>
+      </div>
+      <figure class="fig">
+        <figcaption>
+          <strong>Chlorogenic acids in unroasted beans</strong>
+          <span class="muted">Published ranges, percent of dry weight <Cite source="species" /></span>
+        </figcaption>
+        <ul class="ranges" role="list">
+          {ranges.map((r) => (
+            <li>
+              <span class="r-name">{r.name}</span>
+              <span class="r-track" aria-hidden="true"><span style={`left:${(r.low / scaleMax) * 100}%;width:${((r.high - r.low) / scaleMax) * 100}%`}></span></span>
+              <span class="r-value">{r.low.toFixed(1)}–{r.high}%</span>
+            </li>
+          ))}
+        </ul>
+        <p class="muted small">The ranges overlap: some Arabicas have more than some Robustas. These are not Woodfox measurements.</p>
+      </figure>
+    </div>
+    <div class="wrap">
+      <details class="more">
+        <summary>The science: how big is the difference, really?</summary>
+        <p>
+          It depends on the beans. Variety, ripeness, processing and the way a laboratory measures all move the number, so
+          we don’t quote a single “X percent more” figure. The gap can also shrink with roasting and brewing: the
+          same paper found little difference between Arabica and Robusta in filter coffee. <Cite source="species" />
+        </p>
+      </details>
+    </div>
+  </section>
+
+  <!-- 2. Origin -->
+  <section class="section surface-coffee on-dark" id="origin" aria-labelledby="origin-title">
+    <div class="wrap grid-12 split flip">
+      <div class="pic"><Photo image="terraces" ratio="4 / 5" sizes="(min-width: 900px) 42vw, 100vw" /></div>
+      <div class="text">
+        <p class="pillar">Pillar two: origin</p>
+        <h2 class="h1" id="origin-title">Place matters. It’s just not simple.</h2>
+        <p class="body-lg">
+          Coffee grows in a belt around the equator. Variety, altitude, shade, soil and the way the fruit is dried all
+          leave a mark on the bean.
+        </p>
+        <p class="body-lg">
+          We’re drawn to high-elevation coffees from places like Ethiopia and Kenya, and we’re also looking at Mexico, Central
+          America, South America and beyond.
+        </p>
+        <details class="more">
+          <summary>The science: does higher mean more antioxidants?</summary>
+          <p>
+            Not automatically. On large plantations in southwest Ethiopia, chlorogenic acids went <em>down</em> as altitude went up,
+            while sugar went up in washed coffees. <Cite source="altitude" /> A review of 78 studies found that shade and elevation change a bean’s
+            chemistry, but not always in the same direction. <Cite source="shade" />
+          </p>
+          <p>So we choose high-grown coffee for how it can taste, and we’ll let testing tell us the rest.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm" aria-labelledby="season-title">
+    <div class="wrap grid-12 split">
+      <div class="season-text">
+        <h2 class="h2" id="season-title">Coffee is fruit. It has a season.</h2>
+        <p class="muted">Each region harvests at its own time of year, so what we roast will change with the calendar. These are typical harvest months, not a list of what we buy.</p>
+      </div>
+      <div class="season-cal"><HarvestCalendar /></div>
+    </div>
+  </section>
+
+  <!-- 3. Roast -->
+  <section class="section surface-deep" id="roast" aria-labelledby="roast-title">
+    <div class="wrap grid-12 split">
+      <div class="text">
+        <p class="pillar">Pillar three: roast</p>
+        <h2 class="h1" id="roast-title">Light to medium, on purpose.</h2>
+        <p class="body-lg">
+          Heat creates coffee’s flavor and breaks down chlorogenic acids at the same time. We aim for the stretch where the
+          coffee tastes developed but still tastes of itself.
+        </p>
+        <p class="body-lg">Our plan is to track each batch with Artisan, a roast-logging program, so we can repeat the good ones.</p>
+      </div>
+      <fieldset class="roaster">
+        <legend>Roast it yourself</legend>
+        <div class="levels">
+          {roasts.map((r) => (
+            <label>
+              <input type="radio" name="roast" value={r.id} checked={r.id === 'light'} />
+              <span>{r.name}</span>
+            </label>
+          ))}
+        </div>
+        {roasts.map((r) => (
+          <div class="stage" data-stage={r.id}>
+            <svg viewBox="0 0 120 80" class="bean" aria-hidden="true">
+              <ellipse cx="60" cy="40" rx="50" ry="32" fill={r.bean} transform="rotate(-14 60 40)"></ellipse>
+              <path d="M14 50 C40 60 48 24 66 38 S92 44 106 28" fill="none" stroke="rgb(20 12 6 / 0.45)" stroke-width="3" stroke-linecap="round"></path>
+            </svg>
+            <p class="stage-text">{r.text}</p>
+            <ul class="dirs" role="list">
+              <li><span>Chlorogenic acids</span><span class="d-track" role="img" aria-label={['none', 'lowest', 'lower', 'high', 'highest'][r.cga]}><span style={`width:${r.cga * 25}%`}></span></span></li>
+              <li><span>Browning compounds (melanoidins)</span><span class="d-track" role="img" aria-label={['none', 'low', 'building', 'higher', 'highest'][r.mel]}><span style={`width:${r.mel * 25}%`}></span></span></li>
+              <li><span>Caffeine</span><span class="d-track" role="img" aria-label="about the same"><span style="width:60%"></span></span></li>
+            </ul>
+          </div>
+        ))}
+        <p class="muted small">A sketch of the general direction, not measurements. Based on <Cite source="roast" /> <Cite source="crack" /></p>
+      </fieldset>
+    </div>
+    <div class="wrap">
+      <details class="more">
+        <summary>The science: what does roasting take away, and add?</summary>
+        <p>
+          Chlorogenic acids start falling even in mild roasts. Darker roasting builds melanoidins, brown compounds that also show
+          antioxidant activity in the lab, but overall activity still tended to drop in darker and slower roasts. <Cite source="roast" />
+        </p>
+        <p>
+          In one study roasting cut chlorogenic acids by about half. <Cite source="half" /> Another, on Robusta, pointed to “first crack,” when beans
+          audibly pop, as the key moment for keeping them. <Cite source="crack" /> Results vary with the coffee and the roaster.
+        </p>
+      </details>
+    </div>
+  </section>
+
+  <section class="section-sm" aria-labelledby="promise-title">
+    <div class="wrap">
+      <h2 class="statement" id="promise-title">If we know it, we’ll tell you. If we don’t, we won’t make it up.</h2>
+      <p class="body-lg promise">
+        Antioxidant tests show what a sample does in a laboratory, not what it does in your body. We don’t claim our coffee
+        prevents or treats anything. We think it’s worth drinking because it’s good.
+      </p>
+      <div class="actions">
+        <a class="btn" href="/coffee/">Shop coffee</a>
+        <a class="link" href="/lab-results/">Lab results <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <details class="more refs" id="references" open>
+        <summary>Sources</summary>
+        <ol>
+          {Object.entries(sources).map(([k, s]) => (
+            <li id={`ref-${k}`}>{s.authors} ({s.year}). {s.title}. <em>{s.journal}</em>. <a href={`https://doi.org/${s.doi}`} rel="noopener">doi:{s.doi}</a>{s.note && ` ${s.note}`}</li>
+          ))}
+        </ol>
+      </details>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: end;
+    min-height: clamp(420px, 64vh, 640px);
+    color: var(--paper);
+    background: var(--coffee);
+  }
+  .hero > :global(.photo),
+  .shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .shade {
+    background: linear-gradient(0deg, rgb(12 18 11 / 0.82) 0%, rgb(12 18 11 / 0.35) 70%, rgb(12 18 11 / 0.2) 100%);
+  }
+  .hero-text {
+    display: grid;
+    gap: 1.25rem;
+    padding-block: 3rem clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
+  .hero h1 {
+    max-width: 13ch;
+    font-size: clamp(2.75rem, 1.8rem + 4vw, 5.5rem);
+  }
+  .hero .lede {
+    max-width: 38rem;
+    font-size: var(--step-1);
+  }
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 1.15rem;
+    border: 1px solid rgb(245 244 239 / 0.7);
+    text-decoration: none;
+  }
+  .jump a:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .primer-title {
+    grid-column: 1 / span 5;
+  }
+  .primer {
+    grid-column: 7 / span 6;
+    max-width: 38rem;
+  }
+  .primer a {
+    color: var(--ink);
+  }
+  .honest {
+    padding: 1rem 1.15rem;
+    background: var(--moss-pale);
+  }
+
+  .split {
+    align-items: center;
+    row-gap: 2.5rem;
+  }
+  .text {
+    grid-column: 1 / span 6;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .pillar {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: var(--step-1);
+    color: var(--cherry);
+  }
+  .on-dark .pillar {
+    color: var(--rust-light);
+  }
+  .flip .pic {
+    grid-column: 1 / span 5;
+  }
+  .flip .text {
+    grid-column: 7 / span 6;
+  }
+  .fig,
+  .roaster {
+    grid-column: 8 / span 5;
+    min-width: 0;
+  }
+  .split + .more,
+  .split ~ .more,
+  .wrap > .more {
+    margin-top: 2.5rem;
+  }
+
+  figcaption,
+  figcaption span {
+    display: block;
+  }
+  .ranges {
+    display: grid;
+    gap: 1.25rem;
+    margin-block: 1.5rem;
+  }
+  .ranges li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.4rem 1rem;
+  }
+  .r-track {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    position: relative;
+    height: 14px;
+    background: var(--paper-deep);
+  }
+  .r-track span {
+    position: absolute;
+    inset-block: 0;
+    border-radius: 4px;
+    background: var(--rust);
+  }
+  .r-name {
+    font-family: var(--serif);
+    font-size: var(--step-1);
+  }
+  .small {
+    font-size: var(--step--1);
+  }
+
+  .season-text {
+    grid-column: 1 / span 4;
+    display: grid;
+    gap: 1rem;
+  }
+  .season-cal {
+    grid-column: 6 / span 7;
+    min-width: 0;
+  }
+
+  .roaster {
+    margin: 0;
+    padding: clamp(1.25rem, 1rem + 1.2vw, 2rem);
+    border: 0;
+    background: var(--paper-light);
+  }
+  .roaster legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 1rem;
+    font-family: var(--serif);
+    font-size: var(--step-2);
+  }
+  .levels {
+    clear: both;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid var(--ink);
+  }
+  .levels label {
+    position: relative;
+    cursor: pointer;
+  }
+  .levels input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .levels span {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    font-size: clamp(0.75rem, 0.6rem + 0.5vw, 0.9375rem);
+  }
+  .levels input:checked + span {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .levels input:focus-visible + span {
+    outline: 2px solid var(--cherry);
+    outline-offset: 3px;
+  }
+  .stage {
+    display: none;
+    grid-template-columns: 96px 1fr;
+    gap: 1.25rem;
+    align-items: center;
+    margin-block: 1.5rem;
+  }
+  .roaster:has([value='green']:checked) [data-stage='green'],
+  .roaster:has([value='light']:checked) [data-stage='light'],
+  .roaster:has([value='medium']:checked) [data-stage='medium'],
+  .roaster:has([value='dark']:checked) [data-stage='dark'] {
+    display: grid;
+  }
+  .stage-text {
+    min-height: 6.4em;
+    display: grid;
+    align-content: center;
+    font-size: 0.9375rem;
+  }
+  .dirs {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 0.9rem;
+    font-size: 0.9375rem;
+  }
+  .dirs li {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .d-track {
+    height: 10px;
+    background: var(--paper-deep);
+  }
+  .d-track span {
+    display: block;
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+    background: var(--rust);
+  }
+
+  .statement {
+    max-width: 24ch;
+    font-family: var(--serif);
+    font-weight: 360;
+    font-size: var(--step-4);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .promise {
+    max-width: 42rem;
+    margin-top: 1.5rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+    margin-top: 2rem;
+  }
+  .refs ol {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding-left: 1.5rem;
+    font-size: var(--step--1);
+  }
+  .refs li:target {
+    background: var(--moss-pale);
+  }
+  .refs a {
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 900px) {
+    .primer-title,
+    .primer,
+    .text,
+    .fig,
+    .roaster,
+    .flip .pic,
+    .flip .text,
+    .season-text,
+    .season-cal {
+      grid-column: 1 / -1;
+    }
+    .primer {
+      margin-top: 1.25rem;
+    }
+    .flip .pic :global(.frame) {
+      aspect-ratio: 16 / 10 !important;
+    }
+  }
+</style>

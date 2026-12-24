@@ -15,11 +15,13 @@ interface Props {
   overlayHeader?: boolean;
   /** Social preview image (path under /public or absolute URL). */
   image?: string;
+  /** Extra structured data for search engines. */
+  schema?: Record<string, unknown>;
   /** Keep the page out of search results (e.g. checkout). */
   noindex?: boolean;
 }
 
-const { title, description = site.description, overlayHeader = false, image = '/media/images/og.jpg', noindex = false } =
+const { title, description = site.description, overlayHeader = false, image = '/media/images/og.jpg', noindex = false, schema } =
   Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Specialty Coffee Roaster in Houston, Texas`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -74,11 +76,15 @@ const org = {
     <meta name="twitter:image" content={ogImage} />
 
     <script type="application/ld+json" set:html={JSON.stringify(org)} />
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />}
     <link rel="preconnect" href="https://images.unsplash.com" />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    {commerce.mode === 'test' && (
+      <p class="test-bar">Shop test mode. Made-up prices, no real orders. Only visible on this computer.</p>
+    )}
     <Header overlay={overlayHeader} />
     <main id="main" tabindex="-1">
       <slot />
@@ -96,6 +102,16 @@ const org = {
 </html>
 
 <style>
+  .test-bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 90;
+    padding: 0.4rem 1rem;
+    background: var(--cherry);
+    color: var(--paper);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
   main:focus {
     outline: none;
   }

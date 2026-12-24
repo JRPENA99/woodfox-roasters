@@ -1,59 +1,41 @@
 ---
 import Base from '../../layouts/Base.astro';
-import PageIntro from '../../components/PageIntro.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { products } from '../../data/products';
-import { commerce } from '../../config/site';
-
-const anyPlaceholder = products.some((p) => p.status === 'placeholder');
+import { products } from '../../data/catalog';
+import { commerce, site } from '../../config/site';
 
 const details = [
   ['Where it grew', 'Country and region, and the farm or co-op when we can confirm it.'],
   ['Plant & process', 'Arabica, Robusta or both, and what happened to the cherries after they were picked.'],
   ['Roast', 'Light, light-medium or medium. We don’t do dark.'],
   ['Tasting notes', 'What we taste in the cup. “Cherry” means it tastes a bit like cherry, not that we added any.'],
+  ['Lab results', 'Once a batch has been tested, a link to what the laboratory measured.'],
   ['Sizes', '12 oz bags to start. Bigger 2 lb and 5 lb bags are planned for cafés and heavy drinkers.'],
 ];
 ---
 
-<Base title="Our Coffee" description="The first Woodfox coffees: a Single Origin, a House Blend and an Espresso Blend, roasted light to medium in Houston. Coming soon.">
-  <PageIntro
-    label="Our Coffee"
-    title="Three coffees, <em>almost ready.</em>"
-    lede="A single origin for the curious, a house blend for every day, and an espresso blend for the machine on your counter. Here’s a first look."
-  />
-
-  <section class="section-sm collection" aria-labelledby="collection-title">
+<Base title="Shop Coffee" description="Shop Woodfox Coffee: a Single Origin, a House Blend and an Espresso Blend, roasted light to medium in Houston, Texas. Coming soon.">
+  <section class="collection" aria-labelledby="collection-title">
     <div class="wrap">
-      <div class="toolbar">
-        <h2 class="label" id="collection-title">The collection</h2>
-        <p class="muted count">{products.length} coffee{products.length === 1 ? '' : 's'}</p>
+      <div class="head">
+        <h1 class="h1" id="collection-title">Shop coffee</h1>
+        <p class="body-lg">A single origin for the curious, a house blend for every day, and an espresso blend for the machine on your counter.</p>
       </div>
 
-      {anyPlaceholder && (
-        <p class="notice">
-          <strong>In development</strong>
-          <span>
-            These are bag designs for our first three coffees. The coffees themselves are still being chosen and
-            roasted, so anything printed on the bags (like tasting notes) is a placeholder, and nothing is for sale yet.
-            We’ll post the real details as each one is ready.
-          </span>
-        </p>
-      )}
-
       <div class="grid">
-        {products.map((p) => <ProductCard product={p} />)}
+        {products.map((p) => <ProductCard product={p} headingLevel="h2" eager />)}
       </div>
 
       {!commerce.enabled && (
         <div class="ordering">
-          <h3 class="h3">Not for sale just yet.</h3>
+          <h2 class="h3">Not for sale just yet.</h2>
           <p class="muted">
-            Online ordering and subscriptions are on the way. Want to know the moment they’re live, or talk about
-            coffee for your business? Get in touch.
+            These are bag designs for our first three coffees. The coffees themselves are still being chosen, so
+            anything printed on the bags, like tasting notes, is a placeholder. We’ll post real details and prices as
+            each one is ready.
           </p>
           <div class="ordering-actions">
-            <a class="btn" href="/contact/">Contact us</a>
+            <a class="btn" href={`${site.emailHref}?subject=${encodeURIComponent('Tell me when Woodfox launches')}`}>Tell me when it’s ready</a>
             <a class="link" href="/wholesale/">Wholesale <span class="arrow" aria-hidden="true">→</span></a>
           </div>
         </div>
@@ -64,7 +46,6 @@ const details = [
   <section class="section surface-deep" aria-labelledby="details-title">
     <div class="wrap grid-12">
       <div class="d-head">
-        <p class="kicker label"><span class="num">—</span> On every bag</p>
         <h2 class="h2" id="details-title">What every bag will tell you.</h2>
         <p class="muted">And if we don’t know something, we’ll leave it off instead of guessing.</p>
       </div>
@@ -81,20 +62,14 @@ const details = [
 </Base>
 
 <style>
-  .toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  .collection {
+    padding-block: clamp(2.25rem, 1.5rem + 3vw, 4.5rem) var(--section);
+  }
+  .head {
+    display: grid;
     gap: 1rem;
-    padding-bottom: 1.25rem;
-    margin-bottom: 2rem;
-    border-bottom: 1px solid var(--line);
-  }
-  .count {
-    font-size: var(--step--1);
-  }
-  .collection .notice {
-    margin-bottom: 2.5rem;
+    max-width: 44rem;
+    margin-bottom: clamp(1.75rem, 1.25rem + 2vw, 3rem);
   }
   .grid {
     display: grid;
@@ -123,9 +98,6 @@ const details = [
     display: grid;
     gap: 1.25rem;
     align-content: start;
-  }
-  .d-head .kicker {
-    margin-bottom: 0;
   }
   .details {
     grid-column: 7 / span 6;

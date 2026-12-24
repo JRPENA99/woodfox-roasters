@@ -44,9 +44,8 @@ or point both endpoints at a service that supports per-field routing.
 
 ## Transactional email (order confirmations, shipping updates)
 
-Not applicable yet: online ordering is off and no commerce or email provider is connected, so the site
-sends no order confirmations, shipping updates or internal order notifications. When a provider is
-chosen (Stripe, Square or Shopify), configure in its dashboard:
+Not applicable yet: online ordering is off, so nothing is sent. When Stripe is set up, configure in its
+dashboard:
 
 - customer emails' **reply-to** (or verified sender) = `orders@woodfoxcoffee.com`
 - internal new-order notifications → `orders@woodfoxcoffee.com`

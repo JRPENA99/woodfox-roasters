@@ -1,33 +1,38 @@
 ---
 import ProductImage from './ProductImage.astro';
 import { commerce } from '../config/site';
-import { money, fromPrice, statusLabel, type Product } from '../data/products';
+import { money, fromPrice, statusLabel, type Product } from '../data/catalog';
 
 interface Props {
   product: Product;
   headingLevel?: 'h2' | 'h3';
+  sizes?: string;
+  eager?: boolean;
 }
-const { product: p, headingLevel = 'h3' } = Astro.props;
+const { product: p, headingLevel = 'h3', sizes, eager } = Astro.props;
 const H = headingLevel;
 const price = fromPrice(p);
-const placeholder = p.status === 'placeholder';
-const origin = [p.region, p.origin].filter(Boolean).join(', ') || (placeholder ? 'Packaging concept' : 'Origin to be announced');
+const cta = price != null && commerce.enabled ? 'Choose options' : p.status === 'sold-out' ? 'Sold out' : 'Take a look';
+const origin = [p.region, p.origin].filter(Boolean).join(', ');
+// Only confirmed details are listed; anything unknown is simply left out.
+const facts =
+  [origin, p.roast !== 'To be announced' && `${p.roast} roast`, p.notes.join(', ')].filter(Boolean).join(' · ') ||
+  'Origin, roast and tasting notes to be announced';
 ---
 
-<article class:list={['product', { 'is-placeholder': placeholder }]}>
+<article class="product">
   <a href={`/coffee/${p.id}/`} class="link-wrap">
     <div class="media">
-      <ProductImage product={p} />
+      <ProductImage product={p} sizes={sizes} eager={eager} />
+      <span class="status label" data-status={p.status}>{statusLabel[p.status]}</span>
     </div>
     <div class="meta">
-      <p class="label kicker-line"><span class="status" data-status={p.status}>{statusLabel[p.status]}</span><span class="sep" aria-hidden="true">·</span><span class="muted">{origin}</span></p>
       <div class="row">
         <H class="name">{p.name}</H>
-        {commerce.enabled && price != null && <p class="price">{money(price, commerce.currency)}</p>}
+        {commerce.enabled && price != null && <p class="price">{p.sizes.length > 1 && <span class="muted">from </span>}{money(price, commerce.currency)}</p>}
       </div>
-      <p class="facts muted">
-        {placeholder ? 'Details to be announced' : <>{p.roast} roast{p.notes.length > 0 && <> · {p.notes.join(', ')}</>}</>}
-      </p>
+      <p class="facts muted">{facts}</p>
+      <span class="go label" aria-hidden="true">{cta} <span class="arrow">→</span></span>
     </div>
   </a>
 </article>
@@ -45,19 +50,30 @@ const origin = [p.region, p.origin].filter(Boolean).join(', ') || (placeholder ?
   .link-wrap:hover :global(img) {
     transform: translateY(-6px);
   }
-  .kicker-line {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
   .status {
+    position: absolute;
+    z-index: 2;
+    left: 0.85rem;
+    top: 0.85rem;
+    padding: 0.35rem 0.65rem;
+    background: var(--paper-light);
+    color: var(--cherry);
+    font-size: 0.6875rem;
+  }
+  .status[data-status='available'] {
     color: var(--moss);
   }
-  .status[data-status='placeholder'] {
-    color: var(--cherry);
+  .price {
+    white-space: nowrap;
   }
-  .sep {
-    color: var(--muted);
+  .go {
+    margin-top: 0.5rem;
+    justify-self: start;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 0.15rem;
+  }
+  .link-wrap:hover .go {
+    color: var(--cherry);
   }
   .meta {
     display: grid;

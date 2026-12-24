@@ -15,7 +15,7 @@ export const site = {
   url: 'https://woodfoxcoffee.com',
   tagline: 'Coffee you can actually taste.',
   description:
-    'Woodfox Coffee is a small-batch specialty coffee roaster in Houston, Texas. Light-to-medium roasts, first bags coming soon.',
+    'Shop small-batch specialty coffee from Woodfox Coffee in Houston, Texas. Light-to-medium roasts, with the first bags coming soon.',
 
   /** General and public contact. */
   email: 'hello@woodfoxcoffee.com',
@@ -32,18 +32,34 @@ export const site = {
   region: 'Texas',
   location: 'Houston, Texas',
 
-  // Add real profiles once confirmed, e.g. { label: 'Instagram', href: 'https://instagram.com/…' }
-  social: [] as { label: string; href: string }[],
+  /** Confirmed profiles only (see `socialAccounts` below). */
+  get social() {
+    return socialAccounts.filter((s) => s.href).map((s) => ({ label: s.label, handle: s.handle, href: s.href }));
+  },
 };
+
+/**
+ * Social profiles. An account appears on the site only once `href` is filled in,
+ * so planned accounts can wait here without showing a broken link.
+ */
+export const socialAccounts: { label: string; handle: string; href: string }[] = [
+  { label: 'Instagram', handle: '@woodfox_coffee', href: 'https://www.instagram.com/woodfox_coffee/' },
+  { label: 'TikTok', handle: '', href: '' }, // OWNER TO CONFIRM
+  { label: 'Facebook', handle: '', href: '' }, // OWNER TO CONFIRM
+  { label: 'LinkedIn', handle: '', href: '' }, // OWNER TO CONFIRM
+];
 
 /** Main navigation. "Home" is the logo (and appears in the mobile menu). */
 export const nav = [
-  { label: 'Our Coffee', href: '/coffee/' },
-  { label: 'Sourcing & Roasting', short: 'Sourcing', href: '/sourcing/' },
+  { label: 'Shop', href: '/coffee/' },
+  { label: 'Why Woodfox', href: '/why-woodfox/' },
+  { label: 'Lab Results', href: '/lab-results/' },
   { label: 'Our Story', href: '/about/' },
-  { label: 'Wholesale', href: '/wholesale/' },
   { label: 'Contact', href: '/contact/' },
 ];
+
+/** Shown in the footer and mobile menu, but not the main bar. */
+export const secondaryNav = [{ label: 'Wholesale', href: '/wholesale/' }];
 
 export const legal = [
   { label: 'Privacy Policy', href: '/privacy/' },
@@ -74,15 +90,36 @@ export const heroVideo = {
 };
 
 /**
- * Online ordering. OFF until a payment provider is configured and approved.
+ * Online ordering.
  *
- * While `enabled` is false the site shows coffees without prices, carts or
- * checkout, and never suggests that orders are being accepted.
- * See docs/COMMERCE.md for switching it on (Stripe, Square or Shopify).
+ *  prelaunch  What the public site uses today. Coffees show as "Coming soon",
+ *             nothing can be added to a cart, and no payment can be started.
+ *  test       Only on your own computer, with `npm run dev:shop`. Uses made-up
+ *             test prices so the cart and checkout can be tried. A built or
+ *             published site can never be in this mode.
+ *  live       Only when `launch.open` is true AND `launch.checkoutUrl` is set.
+ *
+ * See docs/COMMERCE.md before changing `launch`.
  */
+const launch = {
+  open: false,
+  /** Address of the deployed checkout function (workers/checkout). */
+  checkoutUrl: '',
+};
+
+export type ShopMode = 'prelaunch' | 'test' | 'live';
+
+const mode: ShopMode =
+  import.meta.env.DEV && import.meta.env.MODE === 'shoptest'
+    ? 'test'
+    : launch.open && launch.checkoutUrl
+      ? 'live'
+      : 'prelaunch';
+
 export const commerce = {
-  enabled: false,
-  provider: 'none' as 'none' | 'endpoint',
-  endpoint: '',
+  mode,
+  /** True when the cart works (test or live). */
+  enabled: mode !== 'prelaunch',
+  checkoutUrl: mode === 'test' ? 'http://localhost:8787' : launch.checkoutUrl,
   currency: 'USD',
 };

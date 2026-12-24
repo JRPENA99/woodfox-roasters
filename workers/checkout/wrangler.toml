@@ -1,0 +1,10 @@
+# Cloudflare settings for the checkout function. Nothing here is secret.
+# Secret keys are added with `npx wrangler secret put`, never in this file.
+name = "woodfox-checkout"
+main = "index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+SITE_URL = "https://woodfoxcoffee.com"
+AUTOMATIC_TAX = "false"
+ALLOW_LIVE_PAYMENTS = "false"
