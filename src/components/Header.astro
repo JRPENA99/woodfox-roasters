@@ -171,8 +171,13 @@ const right = nav.slice(2);
   }
 
   .mobile-menu {
-    position: fixed;
-    inset: var(--header-h) 0 0 0;
+    /* Hangs from the header, with its own height. Don't use position: fixed here: the
+       header's blur makes browsers size fixed children to the header, not the screen. */
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    height: calc(100vh - var(--header-h));
+    height: calc(100dvh - var(--header-h));
     background: var(--paper);
     color: var(--ink);
     padding: 2rem var(--gutter) 2.5rem;
