@@ -1,42 +1,18 @@
 ---
 /**
- * Contact and wholesale form.
+ * Contact form.
  *
- * Delivery: if a form-service URL is set in src/config/site.ts (forms.*), the
- * form posts there. Otherwise it opens the visitor's email app, addressed by
- * category: wholesale and order/shipping messages to site.ordersEmail,
- * everything else to site.email. Both paths validate first.
+ * Delivery: if a form-service URL is set in src/config/site.ts (forms.contact),
+ * the form posts there. Otherwise it opens the visitor's email app, addressed
+ * by topic. Both paths validate first.
  */
 import { forms, site } from '../config/site';
 
-interface Props {
-  variant?: 'contact' | 'wholesale';
-  defaultTopic?: string;
-}
-const { variant = 'contact', defaultTopic = 'general' } = Astro.props;
-const endpoint = variant === 'wholesale' ? forms.wholesale : forms.contact;
-const id = variant;
-
+const endpoint = forms.contact;
 const topics = [
-  { value: 'general', label: 'General' } as { value: string; label: string; to?: string },
-  { value: 'orders', label: 'Orders & shipping', to: site.ordersEmail },
-  { value: 'wholesale', label: 'Wholesale', to: site.ordersEmail },
-  { value: 'collaboration', label: 'Collaboration or event' },
-];
-const businessTypes = [
-  'Independent coffee shop',
-  'Restaurant',
-  'Specialty grocer or retailer',
-  'Office',
-  'Hotel or hospitality',
-  'Other',
-];
-const needs = [
-  'Not sure yet',
-  'Under 10 lb per month',
-  '10–25 lb per month',
-  '25–50 lb per month',
-  'More than 50 lb per month',
+  { value: 'general', label: 'General', to: site.email, subject: 'Website inquiry' },
+  { value: 'orders', label: 'Orders', to: site.ordersEmail, subject: 'Order question' },
+  { value: 'wholesale', label: 'Wholesale & business', to: site.ordersEmail, subject: 'Wholesale inquiry' },
 ];
 ---
 
@@ -46,89 +22,42 @@ const needs = [
   action={endpoint || undefined}
   data-form
   data-endpoint={endpoint}
-  data-mailto={variant === 'wholesale' ? site.ordersEmail : site.email}
-  data-subject={variant === 'wholesale' ? 'Wholesale inquiry' : 'Website inquiry'}
+  data-mailto={site.email}
   novalidate
 >
-  <input type="hidden" name="form" value={variant} />
-
-  {variant === 'contact' && (
-    <fieldset class="field topics">
-      <legend>What’s this about?</legend>
-      <div class="chips">
-        {topics.map((t) => (
-          <label class="chip">
-            <input type="radio" name="topic" value={t.value} checked={t.value === defaultTopic} data-mailto={t.to ?? site.email} />
-            <span>{t.label}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  )}
+  <fieldset class="field topics">
+    <legend>What’s this about?</legend>
+    <div class="chips">
+      {topics.map((t, i) => (
+        <label class="chip">
+          <input type="radio" name="topic" value={t.value} checked={i === 0} data-mailto={t.to} data-subject={t.subject} />
+          <span>{t.label}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
 
   <div class="grid">
     <div class="field">
-      <label for={`${id}-name`}>Name</label>
-      <input class="input" id={`${id}-name`} name="name" autocomplete="name" maxlength="100" required />
+      <label for="c-name">Name</label>
+      <input class="input" id="c-name" name="name" autocomplete="name" maxlength="100" required />
     </div>
     <div class="field">
-      <label for={`${id}-email`}>Email</label>
-      <input class="input" id={`${id}-email`} name="email" type="email" autocomplete="email" maxlength="200" required />
+      <label for="c-email">Email</label>
+      <input class="input" id="c-email" name="email" type="email" autocomplete="email" maxlength="200" required />
     </div>
-
-    {variant === 'wholesale' && (
-      <>
-        <div class="field">
-          <label for={`${id}-business`}>Business name</label>
-          <input class="input" id={`${id}-business`} name="business" autocomplete="organization" maxlength="150" required />
-        </div>
-        <div class="field">
-          <label for={`${id}-phone`}>Phone <span class="hint">(optional)</span></label>
-          <input class="input" id={`${id}-phone`} name="phone" type="tel" autocomplete="tel" maxlength="30" pattern="[\d\s\+\-\.\(\)]{7,30}" title="Digits, spaces and + ( ) - . only" />
-        </div>
-        <div class="field">
-          <label for={`${id}-type`}>Business type</label>
-          <select class="input" id={`${id}-type`} name="business_type" required>
-            <option value="" disabled selected>Select one</option>
-            {businessTypes.map((b) => <option>{b}</option>)}
-          </select>
-        </div>
-        <div class="field">
-          <label for={`${id}-needs`}>Estimated coffee needs</label>
-          <select class="input" id={`${id}-needs`} name="estimated_needs" required>
-            <option value="" disabled selected>Select one</option>
-            {needs.map((n) => <option>{n}</option>)}
-          </select>
-        </div>
-      </>
-    )}
   </div>
 
   <div class="field">
-    <label for={`${id}-message`}>
-      {variant === 'wholesale' ? 'Message' : 'Message'}
-      {variant === 'wholesale' && <span class="hint hint-block">Tell us about your business and how you serve coffee today.</span>}
-    </label>
-    <textarea class="input" id={`${id}-message`} name="message" rows="5" maxlength="3000" required></textarea>
+    <label for="c-message">Message</label>
+    <textarea class="input" id="c-message" name="message" rows="4" maxlength="3000" required></textarea>
   </div>
 
   <div class="actions">
-    <button class="btn" type="submit">{variant === 'wholesale' ? 'Send wholesale inquiry' : 'Send message'}</button>
+    <button class="btn" type="submit">Send message</button>
     <p class="form-status" role="status" aria-live="polite" data-status></p>
   </div>
-  {!endpoint && (
-    <p class="delivery muted">
-      Sending opens your email app with your message ready to go.{' '}
-      {variant === 'wholesale' ? (
-        <>Prefer to write directly? Email <a href={site.ordersHref}>{site.ordersEmail}</a>.</>
-      ) : (
-        <>
-          Prefer to write directly? Email <a href={site.emailHref}>{site.email}</a>, or{' '}
-          <a href={site.ordersHref}>{site.ordersEmail}</a> for orders, shipping and wholesale.
-        </>
-      )}
-    </p>
-  )}
+  {!endpoint && <p class="delivery muted">This opens your email app with the message ready to send.</p>}
 
   <div aria-hidden="true" class="hp"><label>Leave this empty <input type="text" name="company_website" tabindex="-1" autocomplete="off" /></label></div>
 </form>
@@ -205,10 +134,6 @@ const needs = [
   .delivery {
     font-size: var(--step--1);
     margin-top: -0.75rem;
-  }
-  .delivery a {
-    color: var(--ink);
-    overflow-wrap: anywhere;
   }
   .hp {
     position: absolute;

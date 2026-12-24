@@ -11,8 +11,8 @@ import { commerce, site } from '../config/site';
       <p class="body-lg" role="status" data-text>
         {commerce.enabled ? 'One moment while we confirm your payment.' : 'Online ordering isn’t open yet, so no payment has been taken.'}
       </p>
-      <p class="muted">Questions? Email <a href={site.ordersHref}>{site.ordersEmail}</a> or call <a href={site.phoneHref}>{site.phone}</a>.</p>
-      <a class="btn" href="/coffee/">Back to the shop</a>
+      <p class="muted">Questions? Email <a href={site.ordersHref}>{site.ordersEmail}</a>.</p>
+      <a class="btn" href="/#shop">Back to the shop</a>
     </div>
   </section>
 </Base>

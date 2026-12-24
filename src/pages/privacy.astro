@@ -15,11 +15,10 @@ import { site } from '../config/site';
 
   <h2>Information you choose to send us</h2>
   <p>
-    Our contact and wholesale forms open your own email app with your message addressed to us. We receive only what
-    you choose to send: typically your name, email address, message and, for wholesale inquiries, your business name,
-    business type, estimated coffee needs and (optionally) phone number.
+    Our contact form opens your own email app with your message addressed to us. We receive only what you choose to
+    send: typically your name, email address and message.
   </p>
-  <p>We use this information only to reply to you and, for wholesale inquiries, to discuss a potential partnership.</p>
+  <p>We use this information only to reply to you.</p>
 
   <h2>Information collected automatically</h2>
   <ul>
@@ -75,7 +74,7 @@ import { site } from '../config/site';
   <h2>Contact</h2>
   <p>
     {site.legalName}, {site.location}.
-    Email: <a href={site.emailHref}>{site.email}</a> · Phone: <a href={site.phoneHref}>{site.phone}</a>
+    Email: <a href={site.emailHref}>{site.email}</a>
     {!site.emailConfirmed && <mark class="confirm">[owner to confirm address]</mark>}
   </p>
 </Legal>

@@ -1,103 +1,37 @@
 ---
+/** The homepage is the shop. Every coffee in src/data/products.ts appears here. */
 import Base from '../layouts/Base.astro';
 import HomeHero from '../components/HomeHero.astro';
 import Photo from '../components/Photo.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { products } from '../data/catalog';
 import { commerce, site } from '../config/site';
-
-const pillars = [
-  { title: 'The species', text: 'Arabica, and carefully chosen specialty Robusta too.', image: 'cherriesRipe', href: '/why-woodfox/#species' },
-  { title: 'The origin', text: 'Where a coffee grows, and how it’s processed, shapes the bean.', image: 'valley', href: '/why-woodfox/#origin' },
-  { title: 'The roast', text: 'Light to medium, watched closely, so the coffee still tastes of itself.', image: 'roasterCooling', href: '/why-woodfox/#roast' },
-] as const;
 ---
 
 <Base overlayHeader>
   <HomeHero />
 
-  <section class="shop" aria-labelledby="shop-title">
+  <section class="shop" id="shop" aria-labelledby="shop-title">
     <div class="wrap">
-      <div class="shop-head">
-        <h2 class="h2" id="shop-title">{commerce.enabled ? 'Shop our coffee' : 'Our first three coffees'}</h2>
-        <a class="link" href="/coffee/">Shop all <span class="arrow" aria-hidden="true">→</span></a>
-      </div>
+      <h2 class="h2" id="shop-title">Our coffee</h2>
       <div class="shelf">
-        {products.slice(0, 3).map((p) => <ProductCard product={p} sizes="(min-width: 700px) 30vw, 72vw" />)}
+        {products.map((p) => <ProductCard product={p} eager sizes="(min-width: 700px) 30vw, 72vw" />)}
       </div>
       {!commerce.enabled && (
         <p class="shop-note muted">
-          The bags are design mockups, and the coffees inside are still being chosen. Nothing is on sale yet.{' '}
-          <a href={`${site.emailHref}?subject=${encodeURIComponent('Tell me when Woodfox launches')}`}>Email us</a> to hear when it is.
+          Concept packaging shown.{' '}
+          <a href={`${site.emailHref}?subject=${encodeURIComponent('Tell me when Woodfox launches')}`}>Email us</a> to hear when we launch.
         </p>
       )}
     </div>
   </section>
 
-  <section class="section-sm intro surface-deep" aria-labelledby="intro-title">
-    <div class="wrap grid-12">
-      <h2 class="intro-statement" id="intro-title" data-reveal>
-        We’re a small coffee roaster in Houston, and we’re <em>a little obsessive</em> about what ends up in your cup.
-      </h2>
-      <div class="intro-aside prose" data-reveal>
-        <p>
-          We choose coffees carefully, follow the harvest seasons and roast in batches small enough to keep an eye on.
-          It takes longer. It’s worth it.
-        </p>
-        <a class="link" href="/about/">Our story <span class="arrow" aria-hidden="true">→</span></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section-sm pillars" aria-labelledby="pillars-title">
-    <div class="wrap">
-      <div class="shop-head">
-        <h2 class="h2" id="pillars-title">What makes Woodfox different</h2>
-        <a class="link" href="/why-woodfox/">Why Woodfox <span class="arrow" aria-hidden="true">→</span></a>
-      </div>
-      <ul class="cols" role="list">
-        {pillars.map((p) => (
-          <li data-reveal>
-            <a href={p.href}>
-              <Photo image={p.image} ratio="4 / 3" sizes="(min-width: 900px) 30vw, 100vw" decorative />
-              <h3 class="h3">{p.title}</h3>
-              <p class="muted">{p.text}</p>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <section class="lab surface-coffee on-dark" aria-labelledby="lab-title">
-    <div class="wrap grid-12">
-      <div class="lab-text">
-        <h2 class="h1" id="lab-title">We’d rather measure it than promise it.</h2>
-        <p class="body-lg">
-          We plan to send our coffee to an independent laboratory and publish what comes back, batch by batch. No
-          results yet, and we won’t pretend otherwise.
-        </p>
-        <a class="btn btn-light" href="/lab-results/">See what we’ll test</a>
-      </div>
-      <div class="lab-photo"><Photo image="greenCoffee" ratio="4 / 3" sizes="(min-width: 900px) 40vw, 100vw" /></div>
-    </div>
-  </section>
-
-  <section class="section-sm contact" aria-labelledby="contact-title">
-    <div class="wrap two">
-      <div>
-        <h2 class="h2" id="contact-title">Say hello</h2>
-        <ul role="list" class="ways">
-          <li><a href={site.phoneHref}>{site.phone}</a></li>
-          <li><a href={site.emailHref}>{site.email}</a></li>
-          {site.social.map((s) => <li><a href={s.href} rel="noopener" target="_blank">{s.handle} on {s.label}<span class="sr-only"> (opens in a new tab)</span></a></li>)}
-        </ul>
-      </div>
-      <div>
-        <h2 class="h2">Pour Woodfox at your place</h2>
-        <p class="body-lg">Cafés, restaurants, grocers and offices: if you care how your coffee tastes, let’s talk wholesale.</p>
-        <a class="btn" href="/wholesale/">Wholesale</a>
-      </div>
+  <section class="why on-dark surface-coffee" aria-labelledby="why-title">
+    <div class="why-photo"><Photo image="cherriesBranch" sizes="(min-width: 800px) 50vw, 100vw" /></div>
+    <div class="why-text">
+      <h2 class="h1" id="why-title">Good coffee is a series of choices.</h2>
+      <p class="body-lg">The species, the origin and the roast. We’re careful about all three.</p>
+      <a class="btn btn-light" href="/why-woodfox/">Why Woodfox</a>
     </div>
   </section>
 </Base>
@@ -106,124 +40,52 @@ const pillars = [
   .shop {
     padding-block: clamp(2rem, 1.25rem + 2.5vw, 3.5rem) clamp(3rem, 2rem + 4vw, 6rem);
   }
-  .shop-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.75rem 2rem;
+  .shop h2 {
     margin-bottom: clamp(1.25rem, 1rem + 1.2vw, 2.25rem);
   }
   .shelf {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(1rem, 2.2vw, 2rem);
+    gap: 3rem clamp(1rem, 2.2vw, 2rem);
   }
   .shop-note {
     margin-top: 2rem;
-    max-width: 46rem;
     font-size: 0.9375rem;
   }
   .shop-note a {
     color: var(--ink);
   }
 
-  .intro-statement {
-    grid-column: 1 / span 7;
-    font-family: var(--serif);
-    font-weight: 360;
-    font-size: var(--step-3);
-    line-height: 1.15;
-    letter-spacing: -0.015em;
-    text-wrap: balance;
-  }
-  .intro-statement em {
-    color: var(--cherry);
-  }
-  .intro-aside {
-    grid-column: 9 / span 4;
-    display: grid;
-    gap: 1.25rem;
-    justify-items: start;
-    align-content: start;
-  }
-
-  .cols {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(1.25rem, 2.5vw, 2.5rem);
-  }
-  .cols a {
-    display: grid;
-    gap: 0.6rem;
-    text-decoration: none;
-  }
-  .cols h3 {
-    margin-top: 0.6rem;
-  }
-  .cols a:hover h3 {
-    color: var(--cherry);
-  }
-  .cols :global(img) {
-    transition: transform 0.9s var(--ease);
-  }
-  .cols a:hover :global(img) {
-    transform: scale(1.03);
-  }
-
-  .lab {
-    padding-block: clamp(3.5rem, 2.5rem + 4vw, 7rem);
-  }
-  .lab .grid-12 {
-    align-items: center;
-    row-gap: 2.5rem;
-  }
-  .lab-text {
-    grid-column: 1 / span 6;
-    display: grid;
-    gap: 1.5rem;
-    justify-items: start;
-  }
-  .lab-photo {
-    grid-column: 8 / span 5;
-  }
-
-  .two {
+  .why {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 3rem clamp(2rem, 6vw, 6rem);
   }
-  .two > div {
+  .why-photo {
+    position: relative;
+    min-height: clamp(380px, 38vw, 580px);
+  }
+  .why-photo :global(.photo) {
+    position: absolute;
+    inset: 0;
+  }
+  .why-text {
     display: grid;
-    gap: 1.25rem;
+    gap: 1.5rem;
+    align-content: center;
     justify-items: start;
-    align-content: start;
-  }
-  .ways {
-    display: grid;
-    gap: 0.35rem;
-  }
-  .ways a {
-    display: inline-block;
-    padding-block: 0.25rem;
-    font-family: var(--serif);
-    font-size: var(--step-1);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
-  }
-  .ways a:hover {
-    color: var(--cherry);
+    max-width: 38rem;
+    padding: clamp(3rem, 2rem + 4vw, 6rem) var(--gutter) clamp(3rem, 2rem + 4vw, 6rem) clamp(1rem, 6vw, 6rem);
   }
 
-  @media (max-width: 900px) {
-    .intro-statement,
-    .intro-aside,
-    .lab-text,
-    .lab-photo {
-      grid-column: 1 / -1;
+  @media (max-width: 800px) {
+    .why {
+      grid-template-columns: 1fr;
     }
-    .intro-aside {
-      margin-top: 1.5rem;
+    .why-photo {
+      min-height: 260px;
+    }
+    .why-text {
+      padding-left: var(--gutter);
     }
   }
   @media (max-width: 700px) {
@@ -241,10 +103,6 @@ const pillars = [
     }
     .shelf > :global(*) {
       scroll-snap-align: start;
-    }
-    .cols,
-    .two {
-      grid-template-columns: 1fr;
     }
   }
 </style>

@@ -8,7 +8,14 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   // Old addresses that still work.
-  redirects: { '/shop': '/coffee/', '/sourcing': '/why-woodfox/' },
+  redirects: {
+    '/shop': '/',
+    '/coffee': '/',
+    '/about': '/why-woodfox/',
+    '/sourcing': '/why-woodfox/',
+    '/lab-results': '/why-woodfox/#testing',
+    '/wholesale': '/contact/?topic=wholesale',
+  },
   // Keeps Vite from resolving symlinked/redirected folders to a different path,
   // which silently drops CSS from the build. Harmless everywhere else.
   vite: { resolve: { preserveSymlinks: true } },

@@ -7,10 +7,10 @@ import { commerce, site } from '../config/site';
   {!commerce.enabled ? (
   <section class="section closed">
     <div class="wrap">
-      <h1 class="h1">Your cart is empty, for now.</h1>
-      <p class="body-lg">Our first coffees aren’t on sale yet, so there’s nothing to check out and no payments are being taken. When they’re ready, you’ll pay on a secure page run by Stripe.</p>
+      <h1 class="h1">Your cart is empty.</h1>
+      <p class="body-lg">Our first coffees are coming soon. No orders or payments are being taken yet.</p>
       <div class="closed-actions">
-        <a class="btn" href="/coffee/">See the coffee</a>
+        <a class="btn" href="/#shop">See the coffee</a>
         <a class="link" href={`${site.emailHref}?subject=${encodeURIComponent('Tell me when Woodfox launches')}`}>Tell me when it’s ready <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
@@ -22,13 +22,13 @@ import { commerce, site } from '../config/site';
 
       <div class="empty" data-empty hidden>
         <p class="lede">Your cart is empty.</p>
-        <a class="btn" href="/coffee/">Shop coffee</a>
+        <a class="btn" href="/#shop">Shop coffee</a>
       </div>
 
       <div class="layout" data-filled hidden>
         <div class="lines-col">
           <ul class="lines" role="list" data-lines></ul>
-          <a class="link" href="/coffee/">← Keep shopping</a>
+          <a class="link" href="/#shop">← Keep shopping</a>
         </div>
 
         <aside class="summary" aria-labelledby="summary-title">

@@ -3,8 +3,8 @@
  *
  * `labReports` IS EMPTY BECAUSE NO COFFEE HAS BEEN TESTED YET. Add a report only
  * when you have the laboratory's own document in hand, and copy its numbers
- * exactly. Once one is added, the Lab Results page switches from "in
- * development" to showing results, and the matching product page links to it.
+ * exactly. Once one is added, the Why Woodfox page swaps "coming soon" for the
+ * results, and the matching product page links to it.
  * Step-by-step guide: docs/LAB-RESULTS.md
  */
 
@@ -51,24 +51,3 @@ export type LabReport = {
 export const labReports: LabReport[] = [];
 
 export const reportsFor = (productId: string) => labReports.filter((r) => r.productId === productId);
-
-/** What we intend to test. Descriptions only: these are not results. */
-export const plannedTests = [
-  {
-    group: 'What’s in the coffee',
-    tests: [
-      { name: 'Chlorogenic acids', plain: 'The main family of polyphenols in coffee.', technical: 'Usually separated and measured by liquid chromatography (HPLC). Reported as mg per gram of coffee, or percent of dry weight.' },
-      { name: 'Total polyphenols', plain: 'A broader count that includes chlorogenic acids and their relatives.', technical: 'Often a Folin–Ciocalteu assay, reported as mg gallic acid equivalents (GAE) per gram. Other substances can react too, so it is an estimate.' },
-      { name: 'Antioxidant activity', plain: 'How strongly a sample reacts in a standard laboratory test.', technical: 'ORAC, ABTS, DPPH and FRAP are common. Each uses its own chemistry, so numbers from different tests can’t be compared. None of them measures an effect in the body.' },
-      { name: 'Caffeine', plain: 'How much caffeine is in the beans.', technical: 'Usually measured by HPLC, in mg per gram or percent by weight.' },
-    ],
-  },
-  {
-    group: 'What shouldn’t be',
-    tests: [
-      { name: 'Mycotoxins', plain: 'Substances some molds can produce if coffee is stored or dried badly.', technical: 'Ochratoxin A is the one most often checked in coffee, usually in µg/kg.' },
-      { name: 'Pesticides', plain: 'Residues left from growing.', technical: 'A multi-residue screen, typically by GC-MS/MS and LC-MS/MS. Reports list what was looked for and the limit for each.' },
-      { name: 'Heavy metals', plain: 'Metals such as lead, cadmium, arsenic and mercury.', technical: 'Commonly measured by ICP-MS, in mg/kg or µg/kg.' },
-    ],
-  },
-];

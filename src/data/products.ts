@@ -69,7 +69,7 @@ const pkg = (slug: string, alt: string) => ({
 });
 
 const conceptDescription =
-  'The bag is designed; the coffee inside is still being chosen. Once we’re happy with it, this page will tell you where it grew, how we roast it and what it tastes like.';
+  'We’re still choosing the coffee for this bag. Its story and price will arrive at launch.';
 
 /** Order matters: the first product is featured on the homepage. */
 export const products: Product[] = [

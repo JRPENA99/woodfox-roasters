@@ -2,62 +2,43 @@
 import Base from '../layouts/Base.astro';
 import InquiryForm from '../components/InquiryForm.astro';
 import { site } from '../config/site';
+
+const ways = [
+  { label: 'General inquiries', text: site.email, href: site.emailHref },
+  { label: 'Orders', text: site.ordersEmail, href: site.ordersHref },
+];
 ---
 
-<Base title="Contact" description="Get in touch with Woodfox Coffee in Houston, Texas. Call 713-742-2709 or email us about coffee, orders, wholesale or events.">
+<Base title="Contact" description="Get in touch with Woodfox Coffee in Houston, Texas, about coffee, orders or wholesale.">
   <section class="contact">
     <div class="wrap grid-12">
       <div class="side">
-        <p class="label muted">Contact</p>
         <h1 class="h1 title">Say <em>hello.</em></h1>
-        <p class="body-lg">
-          Call, email or use the form. Every message is read by a person.
-        </p>
-
-        <div class="channels">
-          <div class="channel">
-            <h2 class="label">General inquiries</h2>
-            <p class="muted">Questions, ideas, events, or just to say hi.</p>
-            <a class="ch-link" href={site.emailHref}>{site.email}</a>
-          </div>
-          <div class="channel">
-            <h2 class="label">Orders, shipping &amp; wholesale</h2>
-            <p class="muted">Running a café, shop or office? Start with our <a href="/wholesale/">wholesale page</a>.</p>
-            <a class="ch-link" href={site.ordersHref}>{site.ordersEmail}</a>
-          </div>
-          <div class="channel">
-            <h2 class="label">Phone</h2>
-            <a class="ch-link" href={site.phoneHref}>{site.phone}</a>
-          </div>
-          {site.social.map((s) => (
+        <dl class="channels">
+          {ways.map((w) => (
             <div class="channel">
-              <h2 class="label">{s.label}</h2>
-              <a class="ch-link" href={s.href} rel="noopener" target="_blank">{s.handle}<span class="sr-only"> (opens in a new tab)</span></a>
+              <dt class="label">{w.label}</dt>
+              <dd><a class="ch-link" href={w.href}>{w.text}</a></dd>
             </div>
           ))}
-        </div>
-
-        <dl class="details">
-          <div>
-            <dt class="label muted">Company</dt>
-            <dd>{site.legalName}</dd>
-          </div>
-          <div>
-            <dt class="label muted">Location</dt>
-            <dd>{site.location}</dd>
-          </div>
+          {site.social.map((s) => (
+            <div class="channel">
+              <dt class="label">{s.label}</dt>
+              <dd><a class="ch-link" href={s.href} rel="noopener" target="_blank">{s.handle}<span class="sr-only"> (opens in a new tab)</span></a></dd>
+            </div>
+          ))}
         </dl>
       </div>
 
       <div class="form-col">
-        <InquiryForm variant="contact" />
+        <InquiryForm />
       </div>
     </div>
   </section>
 </Base>
 
 <script>
-  // Allow links like /contact/?topic=collaboration to preselect a topic.
+  // Allow links like /contact/?topic=wholesale to preselect a topic.
   const topic = new URLSearchParams(location.search).get('topic');
   if (topic) {
     const radio = document.querySelector<HTMLInputElement>(`input[name="topic"][value="${CSS.escape(topic)}"]`);
@@ -67,7 +48,7 @@ import { site } from '../config/site';
 
 <style>
   .contact {
-    padding-block: clamp(3.5rem, 2rem + 6vw, 8rem) var(--section);
+    padding-block: clamp(2.5rem, 1.75rem + 3vw, 5rem) calc(var(--section) * 0.7);
   }
   .grid-12 {
     row-gap: 3.5rem;
@@ -97,38 +78,18 @@ import { site } from '../config/site';
     padding-block: 1.25rem;
     border-bottom: 1px solid var(--line);
   }
-  .channel h2 {
+  .channel dt {
     color: var(--cherry);
-  }
-  .channel p {
-    font-size: 0.9375rem;
   }
   .ch-link {
     font-family: var(--serif);
     font-size: var(--step-1);
     text-decoration: none;
-    justify-self: start;
     overflow-wrap: anywhere;
     background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
   }
   .ch-link:hover {
     color: var(--cherry);
-  }
-  .details {
-    border-top: 1px solid var(--line);
-  }
-  .details div {
-    display: grid;
-    grid-template-columns: 7rem 1fr;
-    gap: 1rem;
-    padding-block: 0.9rem;
-    border-bottom: 1px solid var(--line);
-  }
-  .details dt {
-    padding-top: 0.2rem;
-  }
-  .details a {
-    overflow-wrap: anywhere;
   }
   .form-col {
     grid-column: 7 / span 6;

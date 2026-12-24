@@ -25,10 +25,9 @@ Pushing to `main` deploys automatically (see `docs/DEPLOY.md`).
 | Company details, navigation, form delivery, ordering switch | `src/config/site.ts` |
 | Coffees (data-driven catalogue) | `src/data/products.ts` |
 | Laboratory results | `src/data/labResults.ts` |
-| Scientific sources | `src/data/science.ts` |
 | Stripe checkout function (not deployed) | `workers/checkout/` |
 | Every photo | `src/data/images.ts` |
-| Pages | `src/pages/`: home, `coffee/` (Shop), `why-woodfox`, `lab-results`, `about` (Our Story), `wholesale`, `contact`, `checkout` (cart), `order-confirmed`, policies |
+| Pages | `src/pages/`: home (the shop), `coffee/[id]` (product pages), `why-woodfox` (three pillars and lab testing), `contact`, `checkout` (cart), `order-confirmed`, policies. Old addresses redirect: see `astro.config.mjs` |
 | Shared pieces (header, footer, forms, cards) | `src/components/` |
 | Colours, type, spacing | `src/styles/global.css` (variables at the top) |
 | JavaScript | `src/scripts/site.ts` (menu, video, forms), `src/scripts/cart.ts` (only when ordering is on) |
@@ -44,11 +43,11 @@ Type: Source Serif 4 and Inter, self-hosted. Product imagery uses the packaging 
 
 ## Owner to confirm before relying on it
 
-- **Contact:** hello@woodfoxcoffee.com (general), orders@woodfoxcoffee.com (orders, shipping, wholesale), 713-742-2709 → `src/config/site.ts`; both inboxes must exist (see `docs/FORMS.md`)
+- **Contact:** hello@woodfoxcoffee.com (general), orders@woodfoxcoffee.com (orders, wholesale) → `src/config/site.ts`; both inboxes must exist (see `docs/FORMS.md`)
 - **Logo:** the fox seal artwork isn't in the project yet; the header uses a text wordmark
 - **Coffees:** the three entries are packaging concepts, labelled "Coming soon" → `src/data/products.ts`
 - **Photography:** most images are Unsplash stand-ins (the hero film and still are Woodfox's own) → `docs/MEDIA.md`
-- **Policies:** Privacy, Terms, Shipping and Returns are drafts with highlighted items to confirm
+- **Policies:** Privacy and Terms are drafts with highlighted items to confirm. Shipping and Returns are short notices until ordering opens; full drafts are in `docs/policy-drafts/`
 - **Social links:** Instagram is live; TikTok, Facebook and LinkedIn appear once their links are added → `socialAccounts` in `src/config/site.ts`
 - **Online ordering:** off until Stripe is set up and approved → `docs/COMMERCE.md`
 

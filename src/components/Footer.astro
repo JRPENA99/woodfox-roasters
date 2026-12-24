@@ -1,75 +1,30 @@
 ---
 import Wordmark from './Wordmark.astro';
-import { site, nav, secondaryNav, legal } from '../config/site';
+import { site, nav, legal } from '../config/site';
 
 const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer surface-coffee on-dark">
+<footer class="site-footer on-dark">
   <div class="wrap">
-    <div class="top">
-      <p class="statement">
-        Good coffee takes <em>a little longer.</em>
-      </p>
-      <a href="/coffee/" class="link">Shop coffee <span class="arrow" aria-hidden="true">→</span></a>
-    </div>
-
-    <hr class="rule" />
-
-    <div class="cols">
-      <div class="about">
-        <a href="/" class="brand" aria-label="Woodfox Coffee, home"><Wordmark /></a>
-        <p class="muted">
-          {site.legalName} is a small-batch coffee roaster in Houston, Texas. Questions, orders, a bag gone wrong:
-          you’ll reach a real person.
-        </p>
-      </div>
-
-      <nav class="col" aria-label="Footer">
-        <p class="label muted">Explore</p>
+    <div class="main">
+      <a href="/" class="brand" aria-label="Woodfox Coffee, home"><Wordmark /></a>
+      <nav aria-label="Footer">
         <ul role="list">
-          <li><a href="/">Home</a></li>
-          {[...nav, ...secondaryNav].map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
         </ul>
       </nav>
-
-      <div class="col contact">
-        <p class="label muted">Contact</p>
-        <dl>
-          <div>
-            <dt>Phone</dt>
-            <dd><a href={site.phoneHref}>{site.phone}</a></dd>
-          </div>
-          <div>
-            <dt>General inquiries</dt>
-            <dd><a href={site.emailHref}>{site.email}</a></dd>
-          </div>
-          <div>
-            <dt>Orders, shipping &amp; wholesale</dt>
-            <dd><a href={site.ordersHref}>{site.ordersEmail}</a></dd>
-          </div>
-          <div>
-            <dt>Follow</dt>
-            {site.social.map((s) => <dd><a href={s.href} rel="noopener me" target="_blank">{s.label} {s.handle}<span class="sr-only"> (opens in a new tab)</span></a></dd>)}
-          </div>
-          <div>
-            <dt>Location</dt>
-            <dd>{site.location}</dd>
-          </div>
-        </dl>
-      </div>
-
-      <nav class="col" aria-label="Policies">
-        <p class="label muted">Policies</p>
-        <ul role="list">
-          {legal.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-        </ul>
-      </nav>
+      <ul role="list">
+        <li><a href={site.emailHref}>{site.email}</a></li>
+        <li><a href={site.ordersHref}>{site.ordersEmail}</a></li>
+        {site.social.map((s) => <li><a href={s.href} rel="noopener me" target="_blank">{s.label} {s.handle}<span class="sr-only"> (opens in a new tab)</span></a></li>)}
+      </ul>
     </div>
-
-    <div class="bottom muted">
-      <p>© {year} {site.legalName}. All rights reserved.</p>
-      <p>Houston, Texas</p>
+    <div class="bottom">
+      <p>© {year} {site.legalName}, {site.location}</p>
+      <ul role="list" class="legal">
+        {legal.map((l) => <li><a href={l.href}>{l.short}</a></li>)}
+      </ul>
     </div>
   </div>
 </footer>
@@ -77,98 +32,52 @@ const year = new Date().getFullYear();
 <style>
   .site-footer {
     background: #22301f;
-    padding-block: clamp(4rem, 3rem + 5vw, 7rem) 2rem;
+    color: var(--paper);
+    padding-block: clamp(2.5rem, 2rem + 2vw, 4rem) 1.5rem;
   }
-  .top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 2rem;
-    padding-bottom: clamp(3rem, 2rem + 4vw, 5rem);
-  }
-  .statement {
-    font-family: var(--serif);
-    font-size: var(--step-4);
-    font-weight: 360;
-    line-height: 1.02;
-    letter-spacing: -0.02em;
-  }
-  .statement em {
-    color: var(--rust-light);
-  }
-  .cols {
+  .main {
     display: grid;
-    grid-template-columns: 1.7fr 1fr 1.5fr 1.1fr;
-    gap: 2.5rem;
-    padding-block: 3rem;
-  }
-  .about {
-    display: grid;
-    gap: 1.25rem;
-    align-content: start;
-    max-width: 22rem;
-    font-size: 0.9375rem;
+    grid-template-columns: 1fr auto auto;
+    gap: 2rem clamp(2.5rem, 7vw, 7rem);
+    padding-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
   }
   .brand {
-    text-decoration: none;
     justify-self: start;
+    align-self: start;
+    text-decoration: none;
   }
   .brand :global(.wordmark) {
     align-items: flex-start;
   }
-  .col ul {
-    display: grid;
-    gap: 0.55rem;
-    margin-top: 1rem;
-  }
-  .contact dl {
-    display: grid;
-    gap: 0.85rem;
-    margin-top: 1rem;
-  }
-  .contact dt {
-    font-size: 0.75rem;
-    color: rgb(245 244 239 / 0.6);
-    margin-bottom: 0.1rem;
-  }
-  .contact dd {
-    font-size: 0.9375rem;
-  }
-  .col a {
+  a {
+    display: inline-block;
+    padding-block: 0.3rem;
     text-decoration: none;
-    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-    transition: background-size 0.35s var(--ease);
-    overflow-wrap: break-word;
   }
-  .col a:hover {
-    background-size: 100% 1px;
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
   .bottom {
     display: flex;
     flex-wrap: wrap;
+    align-items: baseline;
     justify-content: space-between;
     gap: 0.5rem 2rem;
-    padding-top: 1.5rem;
+    padding-top: 1.25rem;
     border-top: 1px solid var(--line-light);
     font-size: var(--step--1);
+    color: rgb(245 244 239 / 0.76);
   }
-  @media (max-width: 900px) {
-    .cols {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    .about {
-      grid-column: 1 / -1;
-    }
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
   }
-  @media (max-width: 600px) {
-    .cols {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 420px) {
-    .cols {
-      grid-template-columns: minmax(0, 1fr);
+  @media (max-width: 760px) {
+    .main {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
     }
   }
 </style>

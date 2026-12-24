@@ -20,11 +20,8 @@ import { heroVideo } from '../config/site';
 
   <div class="content wrap">
     <h1 id="hero-title" class="display">Coffee you can <em>actually taste.</em></h1>
-    <p class="sub">Small-batch specialty coffee from Houston. First bags coming soon.</p>
-    <div class="ctas">
-      <a class="btn btn-light" href="/coffee/">Shop coffee</a>
-      <a class="btn btn-ghost-light" href="/why-woodfox/">Why Woodfox</a>
-    </div>
+    <p class="sub">Specialty coffee from Houston. Coming&nbsp;soon.</p>
+    <a class="btn btn-light cta" href="#shop">Shop coffee</a>
   </div>
 
   <button class="video-btn" type="button" data-video-toggle hidden aria-label="Pause background video">
@@ -37,8 +34,8 @@ import { heroVideo } from '../config/site';
   .hero {
     position: relative;
     /* Short enough that the coffee below is already in view. */
-    min-height: clamp(440px, 66vh, 680px);
-    min-height: clamp(440px, 66svh, 680px);
+    min-height: clamp(380px, 54vh, 560px);
+    min-height: clamp(380px, 54svh, 560px);
     display: grid;
     color: var(--paper);
     background: var(--coffee);
@@ -87,7 +84,7 @@ import { heroVideo } from '../config/site';
   }
   h1 {
     max-width: 14ch;
-    font-size: clamp(2.75rem, 1.8rem + 4vw, 5.5rem);
+    font-size: clamp(2.75rem, 1.8rem + 3.2vw, 4.75rem);
     animation: rise 1.4s 0.2s var(--ease) both;
   }
   .sub {
@@ -98,22 +95,9 @@ import { heroVideo } from '../config/site';
     opacity: 0.92;
     animation: rise 1.4s 0.35s var(--ease) both;
   }
-  .ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+  .cta {
     margin-top: 1.5rem;
     animation: rise 1.4s 0.5s var(--ease) both;
-  }
-  .btn-ghost-light {
-    background: transparent;
-    color: var(--paper);
-    border-color: rgb(245 244 239 / 0.7);
-  }
-  .btn-ghost-light:hover {
-    background: var(--paper);
-    color: var(--ink);
-    border-color: var(--paper);
   }
   h1 em {
     font-style: italic;

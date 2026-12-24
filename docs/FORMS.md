@@ -5,11 +5,10 @@
 | Purpose | Address |
 | --- | --- |
 | General and public contact | hello@woodfoxcoffee.com |
-| Orders, shipping and wholesale | orders@woodfoxcoffee.com |
-| Phone | 713-742-2709 (`tel:+17137422709`) |
+| Orders and wholesale | orders@woodfoxcoffee.com |
 
-All are set once in `src/config/site.ts` (`email`, `ordersEmail`, `phone`, `phoneHref`) and reused in
-the header menu, footer, contact page, wholesale page, policies and structured data.
+All are set once in `src/config/site.ts` (`email`, `ordersEmail`) and reused in
+the menu, footer, contact page, policies and structured data.
 
 ## How the forms deliver today
 
@@ -19,12 +18,10 @@ validates the input and then opens the visitor's own email app with the message 
 | Form / category | Delivered to |
 | --- | --- |
 | Contact → General | hello@woodfoxcoffee.com |
-| Contact → Collaboration or event | hello@woodfoxcoffee.com |
-| Contact → Orders & shipping | orders@woodfoxcoffee.com |
-| Contact → Wholesale | orders@woodfoxcoffee.com |
-| Wholesale form | orders@woodfoxcoffee.com |
+| Contact → Orders | orders@woodfoxcoffee.com |
+| Contact → Wholesale & business | orders@woodfoxcoffee.com |
 
-The routing lives in `src/components/InquiryForm.astro` (`data-mailto` on the form and on each topic)
+The routing lives in `src/components/InquiryForm.astro` (`data-mailto` on each topic)
 and `src/scripts/site.ts`. Spam protection: hidden honeypot field, length limits, control-character
 stripping. States: validation errors, "Opening your email app…", and a confirmation that includes the
 address in case no email app opened.
@@ -32,15 +29,9 @@ address in case no email app opened.
 ## Recommended: receive submissions directly
 
 Visitors without a desktop email app can't use the email-app method. To receive submissions without it,
-create two forms in a form service (e.g. Formspree):
-
-- a **contact** form that notifies `hello@woodfoxcoffee.com`, and
-- a **wholesale** form that notifies `orders@woodfoxcoffee.com`.
-
-Paste the endpoints into `forms` in `src/config/site.ts`. Note: the contact form has an "Orders &
-shipping" and "Wholesale" topic; with a single contact endpoint those messages go to the contact form's
-inbox. Either add a routing rule in the form service (forward when `topic` is `orders` or `wholesale`)
-or point both endpoints at a service that supports per-field routing.
+create a form in a form service (e.g. Formspree) that notifies `hello@woodfoxcoffee.com`, and paste its
+address into `forms.contact` in `src/config/site.ts`. Add a rule there to forward messages to
+`orders@woodfoxcoffee.com` when `topic` is `orders` or `wholesale`.
 
 ## Transactional email (order confirmations, shipping updates)
 

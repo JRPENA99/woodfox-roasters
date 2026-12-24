@@ -15,7 +15,7 @@ export const site = {
   url: 'https://www.woodfoxcoffee.com',
   tagline: 'Coffee you can actually taste.',
   description:
-    'Shop small-batch specialty coffee from Woodfox Coffee in Houston, Texas. Light-to-medium roasts, with the first bags coming soon.',
+    'Specialty coffee from Woodfox Coffee in Houston, Texas. First coffees coming soon.',
 
   /** General and public contact. */
   email: 'hello@woodfoxcoffee.com',
@@ -24,9 +24,6 @@ export const site = {
   emailHref: 'mailto:hello@woodfoxcoffee.com',
   ordersHref: 'mailto:orders@woodfoxcoffee.com',
   emailConfirmed: true,
-  phone: '713-742-2709',
-  phoneHref: 'tel:+17137422709',
-  phoneE164: '+17137422709',
 
   city: 'Houston',
   region: 'Texas',
@@ -49,38 +46,36 @@ export const socialAccounts: { label: string; handle: string; href: string }[] =
   { label: 'LinkedIn', handle: '', href: '' }, // OWNER TO CONFIRM
 ];
 
-/** Main navigation. "Home" is the logo (and appears in the mobile menu). */
+/** Main navigation. The homepage is the shop, so "Shop" goes to the coffees on it. */
 export const nav = [
-  { label: 'Shop', href: '/coffee/' },
+  { label: 'Shop', href: '/#shop' },
   { label: 'Why Woodfox', href: '/why-woodfox/' },
-  { label: 'Lab Results', href: '/lab-results/' },
-  { label: 'Our Story', href: '/about/' },
   { label: 'Contact', href: '/contact/' },
 ];
 
-/** Shown in the footer and mobile menu, but not the main bar. */
-export const secondaryNav = [{ label: 'Wholesale', href: '/wholesale/' }];
+/** Which menu item to underline. The homepage and every coffee page count as the shop. */
+export const isCurrentNav = (href: string, pathname: string) => {
+  const path = pathname.replace(/\/?$/, '/');
+  return href === '/#shop' ? path === '/' || path.startsWith('/coffee/') : path === href;
+};
 
 export const legal = [
-  { label: 'Privacy Policy', href: '/privacy/' },
-  { label: 'Terms & Conditions', href: '/terms/' },
-  { label: 'Shipping Policy', href: '/shipping/' },
-  { label: 'Returns & Refunds', href: '/returns/' },
+  { label: 'Privacy Policy', short: 'Privacy', href: '/privacy/' },
+  { label: 'Terms & Conditions', short: 'Terms', href: '/terms/' },
+  { label: 'Shipping Policy', short: 'Shipping', href: '/shipping/' },
+  { label: 'Returns & Refunds', short: 'Returns', href: '/returns/' },
 ];
 
 /**
  * Form delivery.
  *
- * With no endpoint set, contact and wholesale forms open the visitor's email
- * app with their message addressed by category: general and collaboration
- * messages to `site.email`, wholesale and order/shipping messages to
- * `site.ordersEmail` (a working delivery
- * method that needs no third-party service). To receive submissions directly,
- * paste a form-service URL here (Formspree, Basin, etc.). See docs/FORMS.md.
+ * With no endpoint set, the contact form opens the visitor's email app with
+ * their message addressed by topic: general to `site.email`, orders and
+ * wholesale to `site.ordersEmail`. To receive submissions directly, paste a
+ * form-service URL here (Formspree, Basin, etc.). See docs/FORMS.md.
  */
 export const forms = {
   contact: '',
-  wholesale: '',
 };
 
 /** Homepage hero video: Woodfox's own harvest film, re-encoded to 1080p (~8 MB). */

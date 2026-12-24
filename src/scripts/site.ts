@@ -142,8 +142,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-form]').forEach((form) => 
       const to = topicInput?.dataset.mailto || form.dataset.mailto;
       if (!to) return say('This form is not available right now. Please try again later.', 'error');
       const labels: Record<string, string> = {
-        topic: 'Topic', name: 'Name', email: 'Email', business: 'Business', phone: 'Phone',
-        business_type: 'Business type', estimated_needs: 'Estimated coffee needs', message: 'Message',
+        topic: 'Topic', name: 'Name', email: 'Email', message: 'Message',
       };
       const lines: string[] = [];
       for (const [k, v] of data.entries()) {
@@ -153,8 +152,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-form]').forEach((form) => 
         const shown = k === 'topic' ? topicInput?.nextElementSibling?.textContent?.trim() || clean : clean;
         lines.push(k === 'message' ? `\n${shown}` : `${labels[k]}: ${shown}`);
       }
-      const business = data.get('business');
-      const subject = `${form.dataset.subject || 'Website inquiry'}${business ? ` – ${String(business).slice(0, 80)}` : ''}`;
+      const subject = topicInput?.dataset.subject || 'Website inquiry';
       const href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
       submit?.setAttribute('disabled', '');
       say('Opening your email app…');

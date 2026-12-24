@@ -68,7 +68,7 @@ is updated, checkout stops with "A price has changed" rather than charging the w
    `npx wrangler secret put STRIPE_WEBHOOK_SECRET`.
 6. Do all of the above in Stripe **test mode** first and place test orders.
 7. Turn on receipt emails in Stripe and set orders@woodfoxcoffee.com as the support address.
-8. Finish the Shipping, Returns, Terms and Privacy pages.
+8. Finish the Shipping and Returns pages (drafts in `docs/policy-drafts/`), Terms and Privacy.
 9. Only then: swap in live keys, set `ALLOW_LIVE_PAYMENTS = "true"`, set `launch.open` to `true` with
    the function address in `src/config/site.ts`, and publish.
 

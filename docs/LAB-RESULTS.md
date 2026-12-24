@@ -1,7 +1,7 @@
 # Adding laboratory results
 
-The Lab Results page says "Independent testing in development" until the first report is added to
-`src/data/labResults.ts`. Then it switches over by itself, and the product page links to the report.
+The Why Woodfox page says "Independent testing coming soon" until the first report is added to
+`src/data/labResults.ts`. Then it shows the results by itself, and the product page links to the report.
 
 1. Get the laboratory's own PDF. Never add a number that isn't on it.
 2. Save it in `public/media/lab-reports/`, for example `single-origin-b001.pdf`.
@@ -10,5 +10,5 @@ The Lab Results page says "Independent testing in development" until the first r
 5. Say whether the sample was `roasted-beans` or `brewed-coffee`. If the lab tested both, add two entries.
 6. Run `npm run dev` and compare the page with the PDF line by line.
 
-Scientific statements on the Why Woodfox page need a source in `src/data/science.ts`.
+Keep scientific statements on the site general unless you have a reliable source for them.
 Don't use results to suggest the coffee treats, prevents or cures anything.

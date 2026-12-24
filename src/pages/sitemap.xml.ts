@@ -1,12 +1,12 @@
 import type { APIRoute } from 'astro';
-import { nav, secondaryNav, legal } from '../config/site';
+import { nav, legal } from '../config/site';
 import { products } from '../data/products';
 
 /** Plain sitemap, no extra dependency. Placeholder coffees are left out. */
 export const GET: APIRoute = ({ site }) => {
   const paths = [
     '/',
-    ...[...nav, ...secondaryNav].map((n) => n.href),
+    ...nav.map((n) => n.href).filter((h) => !h.includes('#')),
     ...legal.map((l) => l.href),
     ...products.filter((p) => p.status !== 'placeholder').map((p) => `/coffee/${p.id}/`),
   ];

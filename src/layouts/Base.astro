@@ -38,10 +38,9 @@ const org = {
   description: site.description,
   address: { '@type': 'PostalAddress', addressLocality: site.city, addressRegion: 'TX', addressCountry: 'US' },
   email: site.email,
-  telephone: site.phoneE164,
   contactPoint: [
-    { '@type': 'ContactPoint', contactType: 'customer service', email: site.email, telephone: site.phoneE164, areaServed: 'US', availableLanguage: 'en' },
-    { '@type': 'ContactPoint', contactType: 'sales', name: 'Orders, shipping and wholesale', email: site.ordersEmail, telephone: site.phoneE164, areaServed: 'US', availableLanguage: 'en' },
+    { '@type': 'ContactPoint', contactType: 'customer service', email: site.email, areaServed: 'US', availableLanguage: 'en' },
+    { '@type': 'ContactPoint', contactType: 'sales', name: 'Orders and wholesale', email: site.ordersEmail, areaServed: 'US', availableLanguage: 'en' },
   ],
   ...(site.social.length ? { sameAs: site.social.map((s) => s.href) } : {}),
 };

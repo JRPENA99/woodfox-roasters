@@ -1,7 +1,7 @@
 ---
 import Wordmark from './Wordmark.astro';
 import CartIcon from './CartIcon.astro';
-import { nav, secondaryNav, site } from '../config/site';
+import { isCurrentNav, nav, site } from '../config/site';
 
 interface Props {
   overlay?: boolean;
@@ -9,9 +9,9 @@ interface Props {
 const { overlay = false } = Astro.props;
 
 const path = Astro.url.pathname.replace(/\/?$/, '/');
-const isCurrent = (href: string) => path === href || (href !== '/' && path.startsWith(href));
-const left = nav.slice(0, 3);
-const right = nav.slice(3);
+const isCurrent = (href: string) => isCurrentNav(href, path);
+const left = nav.slice(0, 2);
+const right = nav.slice(2);
 ---
 
 <header class:list={['site-header', { 'is-overlay': overlay }]} data-header>
@@ -32,11 +32,11 @@ const right = nav.slice(3);
           <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
         ))}
       </nav>
-      <CartIcon current={isCurrent('/checkout/')} />
+      <CartIcon current={path === '/checkout/'} />
     </div>
 
     <div class="mobile-actions">
-      <CartIcon current={isCurrent('/checkout/')} />
+      <CartIcon current={path === '/checkout/'} />
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
       <span class="menu-icon" aria-hidden="true"><span></span><span></span></span>
       <span class="menu-text">Menu</span>
@@ -47,14 +47,12 @@ const right = nav.slice(3);
   <div class="mobile-menu" id="mobile-menu" data-menu hidden>
     <nav aria-label="Mobile">
       <ul role="list">
-        <li><a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a></li>
-        {[...nav, ...secondaryNav].map((item) => (
+        {nav.map((item) => (
           <li><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
         ))}
       </ul>
     </nav>
-    <a href={site.phoneHref} class="mobile-phone">Call {site.phone}</a>
-    <a href={site.emailHref} class="btn mobile-cta">Email us</a>
+    <a href={site.emailHref} class="mobile-email">{site.email}</a>
   </div>
 </header>
 
@@ -205,17 +203,13 @@ const right = nav.slice(3);
     font-style: italic;
     color: var(--cherry);
   }
-  .mobile-phone {
+  .mobile-email {
     display: block;
     margin-top: auto;
     padding-top: 2rem;
     font-family: var(--serif);
     font-size: var(--step-1);
     text-decoration: none;
-  }
-  .mobile-cta {
-    margin-top: 1rem;
-    width: 100%;
   }
 
   @media (max-width: 960px) {

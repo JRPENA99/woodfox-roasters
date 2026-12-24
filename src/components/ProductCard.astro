@@ -12,12 +12,10 @@ interface Props {
 const { product: p, headingLevel = 'h3', sizes, eager } = Astro.props;
 const H = headingLevel;
 const price = fromPrice(p);
-const cta = price != null && commerce.enabled ? 'Choose options' : p.status === 'sold-out' ? 'Sold out' : 'Take a look';
+const cta = price != null && commerce.enabled ? 'Choose options' : p.status === 'sold-out' ? 'Sold out' : 'View coffee';
 const origin = [p.region, p.origin].filter(Boolean).join(', ');
 // Only confirmed details are listed; anything unknown is simply left out.
-const facts =
-  [origin, p.roast !== 'To be announced' && `${p.roast} roast`, p.notes.join(', ')].filter(Boolean).join(' · ') ||
-  'Origin, roast and tasting notes to be announced';
+const facts = [origin, p.roast !== 'To be announced' && `${p.roast} roast`, p.notes.join(', ')].filter(Boolean).join(' · ');
 ---
 
 <article class="product">
@@ -31,7 +29,7 @@ const facts =
         <H class="name">{p.name}</H>
         {commerce.enabled && price != null && <p class="price">{p.sizes.length > 1 && <span class="muted">from </span>}{money(price, commerce.currency)}</p>}
       </div>
-      <p class="facts muted">{facts}</p>
+      {facts && <p class="facts muted">{facts}</p>}
       <span class="go label" aria-hidden="true">{cta} <span class="arrow">→</span></span>
     </div>
   </a>
